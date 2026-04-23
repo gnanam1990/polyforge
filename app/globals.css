@@ -3,13 +3,26 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0A0A0A;
-  --foreground: #EDEDED;
+  --background: #05060A;
+  --foreground: #EDEFF5;
+  --base-300: #5F93FF;
+  --base-400: #3674FF;
+  --base-500: #0052FF;
+  --base-600: #0044CC;
+  --base-700: #0036A3;
+  --ink-900: #0A0C12;
+  --ink-800: #11141C;
+  --ink-700: #1A1F2B;
+  --ink-border: #1E2330;
+  --ink-muted: #8A8FA0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Satoshi", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
@@ -17,4 +30,77 @@ body {
   color: var(--foreground);
   font-family: "Satoshi", system-ui, sans-serif;
   font-feature-settings: "tnum";
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+.font-sans {
+  font-family: var(--font-sans);
+}
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* SVG fractal noise overlay, mix-blend overlay at 4% */
+.noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+.dot-grid {
+  background-image: radial-gradient(
+    circle,
+    rgba(0, 82, 255, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 80px 80px;
+}
+
+.glow-base {
+  box-shadow:
+    0 0 0 1px rgba(0, 82, 255, 0.35),
+    0 8px 24px -4px rgba(0, 82, 255, 0.45),
+    0 24px 48px -12px rgba(0, 82, 255, 0.35);
+}
+
+.glow-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.35;
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 82, 255, 0.9),
+    rgba(0, 82, 255, 0) 70%
+  );
+  animation: orb-float 12s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes orb-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20px, -30px, 0) scale(1.08);
+  }
+}
+
+.gradient-base-italic {
+  background: linear-gradient(
+    90deg,
+    var(--base-300) 0%,
+    var(--base-500) 45%,
+    var(--base-700) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
 }
