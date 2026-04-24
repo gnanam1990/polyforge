@@ -1,6 +1,8 @@
 // Auto-generated from contracts/out/*.json. Do not edit by hand.
 // Regenerate after contract changes.
 
+export { erc20Abi as usdcAbi } from "viem";
+
 export const factoryAbi = [
   {
     "type": "constructor",

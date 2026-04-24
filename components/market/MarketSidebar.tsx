@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import { formatUnits } from "viem";
 import type { Market, MarketDerived } from "@/lib/contracts/useMarket";
 import { formatCountdown, formatUsdc } from "@/lib/market-format";
+import { TradingPanel } from "./TradingPanel";
 
 interface Props {
   market: Market;
   derived: MarketDerived;
+  refetchMarket: () => void;
 }
 
-export function MarketSidebar({ market, derived }: Props) {
+export function MarketSidebar({ market, derived, refetchMarket }: Props) {
   const [countdown, setCountdown] = useState(derived.timeUntilDeadlineSeconds);
 
   useEffect(() => {
@@ -89,20 +91,11 @@ export function MarketSidebar({ market, derived }: Props) {
           <Row label="Trades" value={market.totalTrades.toLocaleString()} />
         </dl>
 
-        <button
-          type="button"
-          disabled
-          title="Trading opens with Stage 9B"
-          className="mt-6 w-full cursor-not-allowed rounded-[var(--radius)] px-4 py-3 text-sm opacity-60"
-          style={{
-            border: "var(--border-width) solid var(--border)",
-            background: "transparent",
-            color: "var(--fg)",
-            fontFamily: "var(--font-display)",
-          }}
-        >
-          Trading opens Stage 9B
-        </button>
+        <TradingPanel
+          market={market}
+          refetchMarket={refetchMarket}
+          className="mt-6"
+        />
       </div>
     </aside>
   );

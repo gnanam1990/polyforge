@@ -17,7 +17,7 @@ import { MarketNotFound } from "@/components/market/MarketNotFound";
 export default function MarketPage() {
   const { address } = useParams<{ address: string }>();
   const validAddress = address && isAddress(address) ? (address as `0x${string}`) : undefined;
-  const { market, isLoading, isError } = useMarket(validAddress);
+  const { market, isLoading, isError, refetch } = useMarket(validAddress);
 
   if (!validAddress) return <MarketNotFound address={address} />;
   if (isLoading) return <MarketSkeleton />;
@@ -39,7 +39,11 @@ export default function MarketPage() {
               <MarketActivity market={market} />
             </div>
             <div className="lg:col-span-1">
-              <MarketSidebar market={market} derived={derived} />
+              <MarketSidebar
+                market={market}
+                derived={derived}
+                refetchMarket={() => void refetch()}
+              />
             </div>
           </div>
         </main>
