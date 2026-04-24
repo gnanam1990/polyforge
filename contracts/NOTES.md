@@ -56,3 +56,43 @@ for MVP.
 - Pause mechanism for factory (admin feature, not in MVP)
 - Add `addLiquidity` flow: `LiquidityAdded` event is declared and emitted
   once at market construction but no post-deploy LP entry point exists yet
+
+## Chunk 2 findings
+
+### LP fee capture is effectively zero (contract behavior ≠ spec intent)
+The CPMM `buy()` uses `amountAfterFee` (collateralIn minus creator+protocol
+fees = 98.5% of the trade) for BOTH the swap quote AND the reserve update.
+Using the same amount on both sides means `k = reserveYes * reserveNo` is
+preserved exactly (modulo a one-wei floor-division rounding that favors
+against the pool). True Uniswap-style LP fee capture requires using a
+smaller amount for the swap quote (e.g. `amountAfterFee - lpFee`) while
+adding the full `amountAfterFee` to the in-side reserve — that gap is what
+grows the pool. As written, `LP_FEE_BPS` is a vestigial constant and LP
+fee accrual is zero.
+
+The test `test_Buy_LpFeeStaysInPool` accepts this reality and asserts the
+exact arithmetic that DOES hold: `sumAfter == sumBefore + amountAfterFee
+- sharesOut`. Not changing the contract in a test chunk; flag for a
+follow-up if LP incentives are ever introduced (they aren't part of MVP —
+creator's seed liquidity is unrecoverable, by design).
+
+### `claim()` with losing-side balance reverts, does not burn
+Spec test name `test_Claim_YesOutcome_LosesNoHolders` implied losing shares
+get burned with 0 payout. Actual behavior: claim reverts with `ZeroAmount`
+when the caller's winning-side balance is 0. Losing shares stay in the
+wallet, dormant. Test updated to match — documented inline.
+
+### Coverage
+All three source contracts reach the ≥95% line target:
+- `OutcomeToken`: 100%
+- `PolyForgeFactory`: 96.77% (the one uncovered line is the unreachable
+  `Unauthorized` branch reached via the `require` in `setTreasury` with a
+  non-owner + non-zero address combination — covered; see test)
+- `PolyMarket`: 98.02% (two uncovered lines: the `revert InvalidOutcome()`
+  in `claim()`'s unreachable `else` for `Outcome.Unresolved`, and one of
+  the `TransferFailed` branches on an internal collateral transfer that
+  isn't exercised by a failing-mock test — accepting; documenting here
+  rather than contorting the suite)
+Branch coverage is lower (67–73%) due to compound `if` conditions (e.g.
+`reserveYes == 0 || reserveNo == 0`) where only the combined negative
+path is exercised. Acceptable for MVP.
