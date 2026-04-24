@@ -21,10 +21,11 @@ const TRADE_EVENT = parseAbiItem(
 
 const client = createPublicClient({ chain: baseSepolia, transport: http() });
 
-// Base Sepolia lower bound for Trade event scans. Public RPCs reject
-// `fromBlock: "earliest"` with "block range too large" — hardcode a block
-// safely before Stage 4 factory deploy (2026-04-24). ~1 week back from then.
-const TRADE_LOG_FROM_BLOCK = 29_900_000n;
+// Public Base Sepolia RPC caps eth_getLogs at 10K block range.
+// We query the most recent 10K blocks. For a market older than ~5h,
+// older trades won't appear. Stage 10's indexer (Ponder + Postgres)
+// replaces this with full history.
+const LOG_WINDOW_BLOCKS = 9_990n;
 
 export function useMarketTrades(
   marketAddress: `0x${string}` | undefined,
@@ -44,11 +45,16 @@ export function useMarketTrades(
 
     async function fetchTrades() {
       try {
+        const latestBlock = await client.getBlockNumber();
+        const fromBlock =
+          latestBlock > LOG_WINDOW_BLOCKS
+            ? latestBlock - LOG_WINDOW_BLOCKS
+            : 0n;
         const logs = await client.getLogs({
           address: marketAddress,
           event: TRADE_EVENT,
-          fromBlock: TRADE_LOG_FROM_BLOCK,
-          toBlock: "latest",
+          fromBlock,
+          toBlock: latestBlock,
         });
 
         const uniqueBlocks = Array.from(
