@@ -59,22 +59,26 @@ for MVP.
 
 ## Chunk 2 findings
 
-### LP fee capture is effectively zero (contract behavior ≠ spec intent)
-The CPMM `buy()` uses `amountAfterFee` (collateralIn minus creator+protocol
-fees = 98.5% of the trade) for BOTH the swap quote AND the reserve update.
-Using the same amount on both sides means `k = reserveYes * reserveNo` is
-preserved exactly (modulo a one-wei floor-division rounding that favors
-against the pool). True Uniswap-style LP fee capture requires using a
-smaller amount for the swap quote (e.g. `amountAfterFee - lpFee`) while
-adding the full `amountAfterFee` to the in-side reserve — that gap is what
-grows the pool. As written, `LP_FEE_BPS` is a vestigial constant and LP
-fee accrual is zero.
+### LP fee capture — fixed
+The original `buy()` used a single `amountAfterFee` (98.5% of collateralIn)
+for BOTH the CPMM swap quote AND the reserve update, so `k = reserveYes
+* reserveNo` was preserved exactly and LP fee accrual was zero.
 
-The test `test_Buy_LpFeeStaysInPool` accepts this reality and asserts the
-exact arithmetic that DOES hold: `sumAfter == sumBefore + amountAfterFee
-- sharesOut`. Not changing the contract in a test chunk; flag for a
-follow-up if LP incentives are ever introduced (they aren't part of MVP —
-creator's seed liquidity is unrecoverable, by design).
+Fixed by splitting into two amounts, Uniswap-V2 style:
+- `amountForSwap = collateralIn - creatorFee - protocolFee - lpFee` (96.5%)
+  feeds the CPMM quote; trader gets fewer shares.
+- `amountForReserve = collateralIn - creatorFee - protocolFee` (98.5%) is
+  added to the in-side reserve.
+The 2% gap is the LP fee, which remains in the pool. `k` now strictly
+grows on every trade (growth ratio ≈ `(reserveIn + amountForReserve) /
+(reserveIn + amountForSwap)`). This is the LP return mechanism.
+
+Tests updated: `test_Buy_LpFeeStaysInPool` now asserts `reserveIn_new -
+reserveIn_old == amountForReserve` (the "in" side genuinely received the
+fee-inclusive amount); new `test_Buy_KInvariantGrowsWithLpFee` asserts
+`k_after > k_before`. All other tests still pass — the reserve-update
+identity `reserveOut_new = rOut_old - sharesOut` and the fee-accrual
+amounts are unaffected.
 
 ### `claim()` with losing-side balance reverts, does not burn
 Spec test name `test_Claim_YesOutcome_LosesNoHolders` implied losing shares

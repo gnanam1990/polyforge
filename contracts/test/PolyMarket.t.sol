@@ -128,21 +128,33 @@ contract PolyMarketTest is TestBase {
         assertEq(m.accruedProtocolFees(), TRADE * 50 / 10000);
     }
 
-    /// @dev NOTE: This implementation's CPMM preserves `k` exactly (modulo
-    ///      integer rounding against the pool) because `amountAfterFee` is
-    ///      used for BOTH the swap quote AND the reserve update. There is no
-    ///      true LP fee capture — the "LP_FEE_BPS" constant is vestigial.
-    ///      We assert the exact arithmetic that DOES hold: the post-trade
-    ///      reserve sum is `sumBefore + amountAfterFee - sharesOut`.
-    ///      See NOTES.md "Chunk 2 findings".
+    /// @dev LP fee stays in pool: the in-side reserve grows by
+    ///      `amountForReserve` (= collateralIn - creatorFee - protocolFee),
+    ///      which exceeds `amountForSwap` (used for the CPMM quote) by the
+    ///      2% LP fee. That excess is what grows k on every trade.
+    ///      We check the in-side reserve directly — the sum-of-reserves
+    ///      delta would net out against `sharesOut` and is tested in
+    ///      test_Buy_UpdatesReserves.
     function test_Buy_LpFeeStaysInPool() public {
         PolyMarket m = _defaultMarket();
-        uint256 sumBefore = m.reserveYes() + m.reserveNo();
-        uint256 afterFee = TRADE - (TRADE * 100 / 10000) - (TRADE * 50 / 10000);
+        uint256 reserveInBefore = m.reserveNo(); // yesSide=true → NO is the 'in' side
+        uint256 amountForReserve = TRADE - (TRADE * 100 / 10000) - (TRADE * 50 / 10000);
         vm.prank(alice);
-        uint256 shares = m.buy(true, TRADE, 0);
-        uint256 sumAfter = m.reserveYes() + m.reserveNo();
-        assertEq(sumAfter, sumBefore + afterFee - shares);
+        m.buy(true, TRADE, 0);
+        assertEq(m.reserveNo() - reserveInBefore, amountForReserve);
+    }
+
+    function test_Buy_KInvariantGrowsWithLpFee() public {
+        PolyMarket m = _defaultMarket();
+        uint256 kBefore = m.reserveYes() * m.reserveNo();
+        vm.prank(alice);
+        m.buy(true, TRADE, 0);
+        uint256 kAfter = m.reserveYes() * m.reserveNo();
+        // k strictly grows: this is the LP return mechanism. Expected growth
+        // ratio is (reserveIn + amountForReserve) / (reserveIn + amountForSwap).
+        // With L = 10_000 * 1e6 and TRADE = 1_000 * 1e6, that's 10985/10965
+        // ≈ 1.00182× — so kAfter - kBefore ≈ 0.18% of k_old.
+        assertGt(kAfter, kBefore);
     }
 
     function test_Buy_EmitsTradeEvent() public {

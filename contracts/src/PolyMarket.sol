@@ -140,11 +140,19 @@ contract PolyMarket {
 
         uint256 creatorFee = (collateralIn * CREATOR_FEE_BPS) / BPS_DENOM;
         uint256 protocolFee = (collateralIn * PROTOCOL_FEE_BPS) / BPS_DENOM;
-        uint256 amountAfterFee = collateralIn - creatorFee - protocolFee;
+        uint256 lpFee = (collateralIn * LP_FEE_BPS) / BPS_DENOM;
+
+        // Two different amounts, Uniswap-V2 style:
+        //   amountForSwap (smaller): used for the CPMM quote → trader receives
+        //     fewer shares because the LP fee is held back from the swap math.
+        //   amountForReserve (larger, includes LP fee): added to the in-side
+        //     reserve → the LP fee stays in the pool, growing k on every trade.
+        uint256 amountForSwap = collateralIn - creatorFee - protocolFee - lpFee;
+        uint256 amountForReserve = collateralIn - creatorFee - protocolFee;
 
         uint256 reserveOut = yesSide ? reserveYes : reserveNo;
         uint256 reserveIn = yesSide ? reserveNo : reserveYes;
-        uint256 newReserveOut = (reserveIn * reserveOut) / (reserveIn + amountAfterFee);
+        uint256 newReserveOut = (reserveIn * reserveOut) / (reserveIn + amountForSwap);
         sharesOut = reserveOut - newReserveOut;
 
         if (sharesOut < minSharesOut) revert SlippageExceeded();
@@ -155,11 +163,11 @@ contract PolyMarket {
 
         if (yesSide) {
             reserveYes = newReserveOut;
-            reserveNo = reserveIn + amountAfterFee;
+            reserveNo = reserveIn + amountForReserve;
             yesToken.mint(msg.sender, sharesOut);
         } else {
             reserveNo = newReserveOut;
-            reserveYes = reserveIn + amountAfterFee;
+            reserveYes = reserveIn + amountForReserve;
             noToken.mint(msg.sender, sharesOut);
         }
 
