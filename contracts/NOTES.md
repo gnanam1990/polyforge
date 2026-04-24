@@ -127,6 +127,9 @@ Fuzz/invariant runs exercise the same source lines as the unit tests
 - [ ] Integration tests against real UMA Optimistic Oracle V3 contracts (currently MockOracle only)
 - [ ] Stress test: 1000+ active markets, gas cost profiling
 - [ ] Fuzz run count ratcheted to 10,000 per test
+- [ ] Implement addLiquidity(amount) function on PolyMarket (needed for zero-liquidity markets to become tradeable)
+- [ ] Once addLiquidity exists, seed the 3 Sepolia test markets with liquidity so trading UI (Stage 9) has something to trade against
+- [ ] Add a "Liquidity" panel to market detail page that shows addLiquidity() UI to creator
 
 ### `claim()` with losing-side balance reverts, does not burn
 Spec test name `test_Claim_YesOutcome_LosesNoHolders` implied losing shares

@@ -12,5 +12,25 @@
     "factory": "0xCa62F55c199347aFDB98A6f0199cC493b1496222",
     "collateral": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
   },
-  "protocolTreasury": "0xDe51D465f34d58bc7E682dab0416b40A02f853ca"
+  "protocolTreasury": "0xDe51D465f34d58bc7E682dab0416b40A02f853ca",
+  "testMarkets": [
+    {
+      "address": "0x441Fa6904302bCE24852DE6e9d2c120148d05C80",
+      "vibeKey": 1,
+      "question": "Will Base reach 100M daily transactions by July 2026?",
+      "txHash": "0x205116785c0041d7a7b4d574a458657263252dbc847baa08ff9944f41c5ee77a"
+    },
+    {
+      "address": "0xE18c523Cb576aeC46eBA3A5447e11F6957D0d51F",
+      "vibeKey": 0,
+      "question": "Will ETH close above $5,000 on June 1, 2026?",
+      "txHash": "0x8545b42b56b979ea09714c72d519e19e1ae04c8d8d3a88fdc2b20a2c12c72bd5"
+    },
+    {
+      "address": "0xA77e28843F1cD96b4F4223af82a6dC16304920C2",
+      "vibeKey": 3,
+      "question": "Will at least one Base dApp hit 1M MAU this year?",
+      "txHash": "0xee487e497c86161b1a299b6c498592d61f9a12d9d9eb3b1104677f7de4e81ace"
+    }
+  ]
 }
