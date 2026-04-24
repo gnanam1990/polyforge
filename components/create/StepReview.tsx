@@ -3,14 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, Check, ChevronDown, Loader2 } from "lucide-react";
-import { useChainId } from "wagmi";
+import { useAccount, useChainId } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
-import { useRouter } from "next/navigation";
 import { VibeProvider } from "@/components/VibeProvider";
 import { MarketCard } from "@/components/MarketCard";
 import { VIBES, type VibeKey } from "@/lib/vibes";
 import { cn } from "@/lib/utils";
 import type { GenerateResponse } from "@/lib/ai/schemas";
+import { useCreateMarket } from "@/lib/contracts/useCreateMarket";
+import { VIBE_KEY_TO_INDEX } from "@/lib/contracts/factory";
+import type { SupportedChainId } from "@/lib/contracts/addresses";
+import { DeploySuccessModal } from "./DeploySuccessModal";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -64,20 +67,54 @@ type ErrorState =
 
 interface Props {
   question: string;
+  description: string;
   deadlineMs: number;
   vibeKey: VibeKey;
   onBack: () => void;
+  onForgeAnother: () => void;
 }
 
-export function StepReview({ question, deadlineMs, vibeKey, onBack }: Props) {
-  const router = useRouter();
+function formatDeployError(err: unknown): string {
+  if (!err) return "Deploy failed — please try again.";
+  const msg = err instanceof Error ? err.message : String(err);
+  const low = msg.toLowerCase();
+  if (low.includes("user rejected") || low.includes("user denied")) {
+    return "You rejected the transaction. No worries, try again.";
+  }
+  if (low.includes("insufficient funds")) {
+    return "Insufficient ETH for gas. Bridge ETH to Base Sepolia.";
+  }
+  if (low.includes("chain") && low.includes("mismatch")) {
+    return "Switch to Base Sepolia to deploy.";
+  }
+  const revertMatch = msg.match(/reverted(?: with reason(?: string)?)?:?\s*["']?([^"'\n]+)/i);
+  if (revertMatch?.[1]) {
+    return `Reverted: ${revertMatch[1].trim()}`;
+  }
+  if (msg.length < 140) return msg;
+  return "Deploy failed — please try again.";
+}
+
+export function StepReview({
+  question,
+  description,
+  deadlineMs,
+  vibeKey,
+  onBack,
+  onForgeAnother,
+}: Props) {
   const chainId = useChainId();
+  const { isConnected } = useAccount();
   const [genStage, setGenStage] = useState(0);
   const [generated, setGenerated] = useState<GenerateResponse | null>(null);
   const [error, setError] = useState<ErrorState>({ kind: "none" });
   const [showEdgeCases, setShowEdgeCases] = useState(false);
-  const [isDeploying, setIsDeploying] = useState(false);
   const requestedRef = useRef(false);
+
+  const isSupportedChain = chainId === base.id || chainId === baseSepolia.id;
+  const create = useCreateMarket(
+    isSupportedChain ? (chainId as SupportedChainId) : undefined,
+  );
 
   async function generate() {
     setError({ kind: "none" });
@@ -153,19 +190,45 @@ export function StepReview({ question, deadlineMs, vibeKey, onBack }: Props) {
     day: "numeric",
     year: "numeric",
   });
-  const deployLabel =
-    chainId === base.id
-      ? "Deploy to Base"
-      : chainId === baseSepolia.id
-        ? "Deploy to Base Sepolia"
-        : "Deploy";
+  const isFutureDeadline = deadlineMs > Date.now();
+  const wrongChain = isConnected && !isSupportedChain;
+
+  let disabledReason: string | null = null;
+  if (!isConnected) disabledReason = "Connect a wallet to deploy.";
+  else if (wrongChain) disabledReason = "Switch to Base Sepolia to deploy.";
+  else if (!generated) disabledReason = "Waiting for generation to finish.";
+  else if (question.trim().length < 10) disabledReason = "Question is too short.";
+  else if (!isFutureDeadline) disabledReason = "Deadline must be in the future.";
+
+  const deployLabel = create.isPending
+    ? "Waiting for signature…"
+    : create.isConfirming
+      ? "Confirming on Base…"
+      : chainId === base.id
+        ? "Deploy to Base"
+        : chainId === baseSepolia.id
+          ? "Deploy to Base Sepolia"
+          : "Deploy";
+
+  const deployBusy = create.isPending || create.isConfirming;
+  const disableDeploy = !!disabledReason || deployBusy;
 
   function handleDeploy() {
-    setIsDeploying(true);
-    setTimeout(() => {
-      router.push("/market/mock-0x123");
-    }, 3500);
+    if (!generated) return;
+    const deadlineSec = BigInt(Math.floor(deadlineMs / 1000));
+    const vibeIndex = VIBE_KEY_TO_INDEX[vibeKey];
+    create.deploy(question, description ?? "", deadlineSec, vibeIndex);
   }
+
+  function handleForgeAnother() {
+    create.reset();
+    onForgeAnother();
+  }
+
+  const deployErrorMsg = create.error ? formatDeployError(create.error) : null;
+  const txExplorerUrl = create.hash
+    ? `https://sepolia.basescan.org/tx/${create.hash}`
+    : null;
 
   function useFallback() {
     setError({ kind: "none" });
@@ -422,11 +485,48 @@ export function StepReview({ question, deadlineMs, vibeKey, onBack }: Props) {
         )}
       </AnimatePresence>
 
+      {deployErrorMsg && (
+        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
+          <div className="flex items-start gap-3">
+            <AlertTriangle size={16} className="mt-0.5 text-red-400" />
+            <div className="flex-1">
+              <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-red-300">
+                Deploy failed
+              </div>
+              <p className="mt-2 text-sm text-white">{deployErrorMsg}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  create.reset();
+                  handleDeploy();
+                }}
+                className="mt-3 rounded-lg border border-[#2A3142] bg-white/[0.04] px-4 py-2 text-sm text-white hover:bg-white/[0.08]"
+              >
+                Try again
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {txExplorerUrl && create.isConfirming && (
+        <div className="text-center">
+          <a
+            href={txExplorerUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="font-mono text-xs text-[#5F93FF] hover:underline"
+          >
+            View transaction →
+          </a>
+        </div>
+      )}
+
       <div className="flex items-center justify-between pt-2">
         <button
           type="button"
           onClick={onBack}
-          disabled={isDeploying}
+          disabled={deployBusy}
           className="rounded-xl border border-[#2A3142] bg-white/[0.03] px-6 py-3 font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.06] disabled:opacity-50"
         >
           Back
@@ -434,18 +534,33 @@ export function StepReview({ question, deadlineMs, vibeKey, onBack }: Props) {
         <button
           type="button"
           onClick={handleDeploy}
-          disabled={!generated || isDeploying}
+          disabled={disableDeploy}
+          title={disabledReason ?? undefined}
           className={cn(
             "flex items-center gap-2 rounded-xl px-6 py-3 font-medium transition-all",
-            !generated || isDeploying
+            disableDeploy
               ? "cursor-not-allowed border border-[#1E2330] bg-white/[0.03] text-[#4D5261]"
               : "glow-base bg-[#0052FF] text-white hover:-translate-y-0.5",
           )}
         >
-          {isDeploying && <Loader2 size={16} className="animate-spin" />}
-          {isDeploying ? "Deploying…" : deployLabel}
+          {deployBusy && <Loader2 size={16} className="animate-spin" />}
+          {deployLabel}
         </button>
       </div>
+
+      {create.isSuccess && create.newMarket && create.hash && (
+        <DeploySuccessModal
+          open
+          question={question}
+          address={create.newMarket}
+          txHash={create.hash}
+          shareText={
+            generated?.metadata.shareText ??
+            "I forged a prediction market on PolyForge."
+          }
+          onForgeAnother={handleForgeAnother}
+        />
+      )}
     </motion.section>
   );
 }

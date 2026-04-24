@@ -151,3 +151,7 @@ All three source contracts reach the ≥95% line target:
 Branch coverage is lower (67–73%) due to compound `if` conditions (e.g.
 `reserveYes == 0 || reserveNo == 0`) where only the combined negative
 path is exercised. Acceptable for MVP.
+
+## Stage 8 decisions
+- Create flow deploys with initialLiquidity=0 (hardcoded). Reasoning: test wallets typically have 0 Sepolia USDC, and addLiquidity() isn't implemented yet. Pre-mainnet: add liquidity input to create flow.
+- Success modal links to Basescan Sepolia. Update for mainnet deploys (different basescan subdomain).

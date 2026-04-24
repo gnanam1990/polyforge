@@ -80,9 +80,17 @@ export default function CreatePage() {
                 {step === 3 && vibeKey && (
                   <StepReview
                     question={question}
+                    description={description}
                     deadlineMs={deadlineMs}
                     vibeKey={vibeKey}
                     onBack={() => setStep(2)}
+                    onForgeAnother={() => {
+                      setStep(1);
+                      setQuestion("");
+                      setDescription("");
+                      setDeadlineStr("");
+                      setVibeKey(null);
+                    }}
                   />
                 )}
               </AnimatePresence>

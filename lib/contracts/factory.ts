@@ -2,6 +2,16 @@ import { createPublicClient, http } from "viem";
 import { base, baseSepolia } from "viem/chains";
 import { ADDRESSES, type SupportedChainId } from "./addresses";
 import { factoryAbi, marketAbi } from "./abis";
+import type { VibeKey } from "@/lib/vibes";
+
+export const VIBE_KEY_TO_INDEX: Record<VibeKey, number> = {
+  cyberpunk: 0,
+  minimal: 1,
+  degen: 2,
+  zen: 3,
+  retro: 4,
+  brutalist: 5,
+};
 
 const clients = {
   8453: createPublicClient({ chain: base, transport: http() }),
