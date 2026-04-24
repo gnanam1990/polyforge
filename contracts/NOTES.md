@@ -80,6 +80,45 @@ fee-inclusive amount); new `test_Buy_KInvariantGrowsWithLpFee` asserts
 identity `reserveOut_new = rOut_old - sharesOut` and the fee-accrual
 amounts are unaffected.
 
+## Chunk 3 findings
+
+### No bugs found
+Fuzz suite (9 properties × 1000 runs) and invariant suite (6 invariants ×
+256 sequences × 64-call depth = 16,384 handler calls per invariant, zero
+handler reverts) all pass without modification to the contracts. The
+Chunk 2 LP-fee fix held up under random inputs — `invariant_KNeverShrinks`
+is clean.
+
+### Scope limitation on invariant suite
+The `PolyMarketHandler` only exposes `buyYes`, `buyNo`, and `warpForward`.
+It does NOT call `proposeResolution` or `finalizeResolution`, so the
+invariant run keeps the market in `Status.Active` throughout. As a
+consequence `invariant_StatusMonotonic` is a trivial check (status can't
+go backward when it never moves). Extending the handler to exercise the
+full state machine is straightforward (add guards + oracle-pranked
+resolve) and is the natural next step for a pre-mainnet hardening pass.
+
+### Handler design note
+Each handler entry point checks feasibility (active status, pre-deadline,
+reserves > 0, user balance) BEFORE the `try market.buy()` call, so no
+counter (`totalCollateralIn`, `expectedCreatorFees`, `expectedProtocolFees`)
+is incremented on a reverted call. This is what makes
+`invariant_FeeAccountingMatches` meaningful rather than approximate.
+
+### Performance
+Full test suite: 5 suites, 108 tests, green in ~2.6s.
+- Unit (3 suites, 93 tests): <10ms
+- Fuzz (9 tests × 1000 runs): ~360ms
+- Invariant (6 invariants × 16,384 calls): ~1.4s
+
+### Coverage after Chunk 3
+`forge coverage --ir-minimum` on source files:
+- `OutcomeToken.sol`: 100.00% lines (38/38)
+- `PolyForgeFactory.sol`: 96.77% lines (30/31)
+- `PolyMarket.sol`: 98.06% lines (101/103)
+Fuzz/invariant runs exercise the same source lines as the unit tests
+(no regression, no new uncovered code).
+
 ### `claim()` with losing-side balance reverts, does not burn
 Spec test name `test_Claim_YesOutcome_LosesNoHolders` implied losing shares
 get burned with 0 payout. Actual behavior: claim reverts with `ZeroAmount`
