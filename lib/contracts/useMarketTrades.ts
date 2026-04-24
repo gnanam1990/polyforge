@@ -24,7 +24,7 @@ const client = createPublicClient({ chain: baseSepolia, transport: http() });
 // Base Sepolia lower bound for Trade event scans. Public RPCs reject
 // `fromBlock: "earliest"` with "block range too large" — hardcode a block
 // safely before Stage 4 factory deploy (2026-04-24). ~1 week back from then.
-const TRADE_LOG_FROM_BLOCK = 27_500_000n;
+const TRADE_LOG_FROM_BLOCK = 29_900_000n;
 
 export function useMarketTrades(
   marketAddress: `0x${string}` | undefined,
