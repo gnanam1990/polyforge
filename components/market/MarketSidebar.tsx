@@ -5,6 +5,7 @@ import { formatUnits } from "viem";
 import type { Market, MarketDerived } from "@/lib/contracts/useMarket";
 import { formatCountdown, formatUsdc } from "@/lib/market-format";
 import { TradingPanel } from "./TradingPanel";
+import { PositionCard } from "./PositionCard";
 
 interface Props {
   market: Market;
@@ -31,7 +32,8 @@ export function MarketSidebar({ market, derived, refetchMarket }: Props) {
       );
 
   return (
-    <aside className="lg:sticky lg:top-24">
+    <aside className="space-y-4 lg:sticky lg:top-24">
+      <PositionCard market={market} />
       <div
         className="rounded-[var(--radius)] border p-6"
         style={{

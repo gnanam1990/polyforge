@@ -23,6 +23,17 @@ export function formatCountdown(seconds: number): string {
   return `${s}s`;
 }
 
+export function formatTimeAgo(blockTimestamp: bigint): string {
+  const now = Math.floor(Date.now() / 1000);
+  const then = Number(blockTimestamp);
+  const diff = now - then;
+  if (diff < 5) return "now";
+  if (diff < 60) return `${diff}s`;
+  if (diff < 3600) return `${Math.floor(diff / 60)}m`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h`;
+  return `${Math.floor(diff / 86400)}d`;
+}
+
 export function formatDeadlineDate(unixSec: number): string {
   const d = new Date(unixSec * 1000);
   return d.toLocaleDateString("en-US", {
