@@ -1,0 +1,16 @@
+{
+  "chainId": 84532,
+  "network": "base_sepolia",
+  "deployer": "0xDe51D465f34d58bc7E682dab0416b40A02f853ca",
+  "deployedAt": "2026-04-24T02:39:45Z",
+  "deployTxHashes": {
+    "oracle": "0x6c1e97ad6efd0e1c78a96efb6ee50ea1973e78e2279cd6e64b450168ef78080f",
+    "factory": "0x32297812869d680c1ec1f9e2a49b3b3803f9b5255d9b86d523f031d66e88e968"
+  },
+  "contracts": {
+    "oracle": "0xE7E54aCE5d39ddD0589C15CE0bA5b28b67D9505C",
+    "factory": "0xCa62F55c199347aFDB98A6f0199cC493b1496222",
+    "collateral": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+  },
+  "protocolTreasury": "0xDe51D465f34d58bc7E682dab0416b40A02f853ca"
+}
