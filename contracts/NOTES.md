@@ -119,6 +119,15 @@ Full test suite: 5 suites, 108 tests, green in ~2.6s.
 Fuzz/invariant runs exercise the same source lines as the unit tests
 (no regression, no new uncovered code).
 
+## Pre-mainnet hardening TODOs
+- [ ] Extend invariant handler to call proposeResolution / finalizeResolution so Status monotonic check is non-trivial
+- [ ] Add sell() / exit liquidity function; enable testFuzz_BuySell_RoundTripLoss
+- [ ] Add reentrancy guard to all state-changing external functions (OZ ReentrancyGuard)
+- [ ] Third-party audit or Sherlock/Code4rena contest
+- [ ] Integration tests against real UMA Optimistic Oracle V3 contracts (currently MockOracle only)
+- [ ] Stress test: 1000+ active markets, gas cost profiling
+- [ ] Fuzz run count ratcheted to 10,000 per test
+
 ### `claim()` with losing-side balance reverts, does not burn
 Spec test name `test_Claim_YesOutcome_LosesNoHolders` implied losing shares
 get burned with 0 payout. Actual behavior: claim reverts with `ZeroAmount`
