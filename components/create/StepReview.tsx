@@ -217,7 +217,12 @@ export function StepReview({
     if (!generated) return;
     const deadlineSec = BigInt(Math.floor(deadlineMs / 1000));
     const vibeIndex = VIBE_KEY_TO_INDEX[vibeKey];
-    create.deploy(question, description ?? "", deadlineSec, vibeIndex);
+    const userDesc = (description ?? "").trim();
+    const onchainDescription =
+      userDesc.length > 20
+        ? userDesc
+        : generated.resolution.resolutionCriteria;
+    create.deploy(question, onchainDescription, deadlineSec, vibeIndex);
   }
 
   function handleForgeAnother() {

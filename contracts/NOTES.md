@@ -155,3 +155,10 @@ path is exercised. Acceptable for MVP.
 ## Stage 8 decisions
 - Create flow deploys with initialLiquidity=0 (hardcoded). Reasoning: test wallets typically have 0 Sepolia USDC, and addLiquidity() isn't implemented yet. Pre-mainnet: add liquidity input to create flow.
 - Success modal links to Basescan Sepolia. Update for mainnet deploys (different basescan subdomain).
+
+## Stage 9A-to-9B patch: description on-chain fix
+- Markets deployed before this fix may have empty descriptions on-chain.
+- Root cause: StepReview.tsx passed the raw Step 1 `description` form value (optional, usually blank) to `createMarket()` instead of the AI-generated resolution criteria.
+- Fix: if user's Step 1 description is < 20 chars, deploy uses `generated.resolution.resolutionCriteria` (the AI-drafted text shown in the review card).
+- All markets deployed after this commit correctly store description.
+- Affected existing markets: 0xfe9718dBdD3ebACd4e00b4439A5e2004010414DE
