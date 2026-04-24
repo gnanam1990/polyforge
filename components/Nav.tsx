@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 const LINKS = [
   { href: "#live-markets", label: "Explore" },
@@ -35,12 +38,13 @@ export function Nav() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          className="rounded-lg border border-[#0052FF]/60 bg-[#0052FF]/10 px-4 py-2 text-sm font-medium text-white transition-all hover:bg-[#0052FF]/25 hover:border-[#0052FF]"
-        >
-          Connect
-        </button>
+        <div className="flex items-center gap-4">
+          <ConnectButton
+            showBalance={false}
+            chainStatus={{ largeScreen: "icon", smallScreen: "none" }}
+            accountStatus={{ largeScreen: "address", smallScreen: "avatar" }}
+          />
+        </div>
       </div>
     </header>
   );

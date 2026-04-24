@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
   title: "PolyForge — Vibe-to-market on Base",
@@ -15,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-[#05060A] text-[#EDEFF5] tabular-nums">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
