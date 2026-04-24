@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PolyForge
 
-## Getting Started
+Vibe-to-prediction-market builder on Base. Built for Base Batches 004.
 
-First, run the development server:
+Turn a plain-English question and an aesthetic vibe into a fully deployed, branded prediction market on Base — in under three minutes.
+
+## Stack
+- Next.js 15 (App Router, TypeScript strict)
+- TailwindCSS v4, Framer Motion, lucide-react
+- viem v2 (wagmi/RainbowKit pending — Stage 5)
+- Foundry (Solidity 0.8.24)
+- Deployed to Base mainnet + Base Sepolia only
+
+## Live on Base Sepolia (84532)
+- **PolyForgeFactory**: [`0xCa62F55c199347aFDB98A6f0199cC493b1496222`](https://sepolia.basescan.org/address/0xCa62F55c199347aFDB98A6f0199cC493b1496222#code)
+- **MockOracle**: [`0xE7E54aCE5d39ddD0589C15CE0bA5b28b67D9505C`](https://sepolia.basescan.org/address/0xE7E54aCE5d39ddD0589C15CE0bA5b28b67D9505C#code)
+- **Collateral (USDC)**: [`0x036CbD53842c5426634e7929541eC2318f3dCF7e`](https://sepolia.basescan.org/address/0x036CbD53842c5426634e7929541eC2318f3dCF7e)
+
+Full deployment record: [`contracts/DEPLOYED.md`](./contracts/DEPLOYED.md).
+
+## Development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Frontend
+npm install
+npm run dev       # http://localhost:3000
+npm run build
+
+# Contracts
+cd contracts
+forge build
+forge test
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Dev-only on-chain read check: visit `/dev` on a running dev server.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Repo layout
+- `app/` — Next.js App Router pages
+- `components/` — React components (Nav, Hero, MarketCard, VibeProvider, …)
+- `lib/` — TS helpers (`vibes.ts`, `markets.ts`, `contracts/*`)
+- `contracts/` — Foundry project (`src/`, `test/`, `script/`, `deployments/`)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Mainnet
+Not yet deployed. See [`contracts/NOTES.md`](./contracts/NOTES.md) for pre-mainnet hardening checklist.
