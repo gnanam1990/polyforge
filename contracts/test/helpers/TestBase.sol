@@ -3,7 +3,7 @@ pragma solidity ^0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";
-import {MockOracle} from "../mocks/MockOracle.sol";
+import {MockOracle} from "../../src/mocks/MockOracle.sol";
 import {PolyForgeFactory} from "../../src/PolyForgeFactory.sol";
 import {PolyMarket} from "../../src/PolyMarket.sol";
 
