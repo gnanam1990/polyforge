@@ -7,7 +7,7 @@ PolyForge is a vibe-to-prediction-market builder on Base, built for Base Batches
 - TailwindCSS, Framer Motion, lucide-react
 - wagmi v2, viem v2, RainbowKit v2 (Coinbase Smart Wallet primary)
 - Foundry for Solidity 0.8.24 contracts
-- Claude Sonnet 4.5 for AI generation
+- AI provider: OpenAI GPT-4o (deviation from PRD which specs Claude Sonnet 4.5 — swap requires ~2hr refactor of lib/ai/client.ts)
 - Deployed to Base mainnet + Base Sepolia only (no multichain)
 
 ## Design invariants
