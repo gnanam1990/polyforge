@@ -205,3 +205,14 @@ Code committed at 995c234. Do not rebuild without fresh focused session.
 - Pre-mainnet hardening: integrate real UMA Optimistic Oracle V3 with proper bond + dispute mechanics.
 - No separate "finalize" button: market.proposeResolution() flips Active→Resolving, then oracle.resolve() atomically calls market.finalizeResolution() to flip Resolving→Resolved. Two on-chain steps total, both callable by anyone.
 - Address shape: reused existing ADDRESSES[chainId].oracle rather than adding a duplicate MOCK_ORACLE map. Pre-mainnet, swap the Sepolia value for real UMA OOv3 adapter address.
+
+## Stage 13C Phase 1 — verified
+
+Test market: 0x5a97723640695D42CEb0A25317f7b5c80705828E
+- Deployed: ~17:51 IST 2026-04-25
+- Deadline: 1777119957 (5 min after deploy)
+- Resolved: 1777120582 (status=2, outcome=1=YES)
+- Claim window opens: ~1777293382 (48h after resolvedAt)
+- Trader position: ~0.045 YES shares from 0.05 USDC buy
+
+Phase 2 (claim verification) pending: ~Monday Apr 27 ~17:30 IST
