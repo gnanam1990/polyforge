@@ -6,6 +6,7 @@ import type { Market, MarketDerived } from "@/lib/contracts/useMarket";
 import { formatCountdown, formatUsdc } from "@/lib/market-format";
 import { TradingPanel } from "./TradingPanel";
 import { ResolutionPanel } from "./ResolutionPanel";
+import { ClaimPanel } from "./ClaimPanel";
 import { PositionCard } from "./PositionCard";
 
 interface Props {
@@ -109,6 +110,9 @@ export function MarketSidebar({ market, derived, refetchMarket }: Props) {
           />
         )}
       </div>
+      {derived.phase === "claimable" && (
+        <ClaimPanel market={market} refetchMarket={refetchMarket} />
+      )}
     </aside>
   );
 }

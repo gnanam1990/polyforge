@@ -42,3 +42,20 @@ export function formatDeadlineDate(unixSec: number): string {
     year: "numeric",
   });
 }
+
+import type { MarketOutcome } from "./contracts/useMarket";
+
+/// Payout (raw 6-decimal USDC units) given a resolved outcome and a holder's
+/// share balances. Yes/No: full balance of winning side, 1 share = 1 USDC.
+/// Invalid: 50¢ refund per share, total = (yes + no) / 2 (BigInt truncation —
+/// up to 1 wei dust on odd totals, matches contract semantics).
+export function computePayout(
+  outcome: MarketOutcome,
+  yesShares: bigint,
+  noShares: bigint,
+): bigint {
+  if (outcome === "yes") return yesShares;
+  if (outcome === "no") return noShares;
+  if (outcome === "invalid") return (yesShares + noShares) / 2n;
+  return 0n;
+}

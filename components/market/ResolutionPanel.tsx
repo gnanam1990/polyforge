@@ -319,14 +319,7 @@ function ClaimableState({ market }: { market: Market }) {
         className="mt-3 text-sm leading-relaxed"
         style={{ color: "var(--fg)", fontFamily: "var(--font-body)" }}
       >
-        This market is resolved. Winners can claim payouts in the trading panel
-        below.
-      </p>
-      <p
-        className="mt-2 text-[11px] opacity-60"
-        style={{ fontFamily: "var(--font-mono)" }}
-      >
-        Claim functionality ships in Stage 13B.
+        This market is resolved. Winners can claim their payout below.
       </p>
     </div>
   );
