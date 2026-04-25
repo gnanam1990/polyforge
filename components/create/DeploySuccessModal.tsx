@@ -12,7 +12,6 @@ interface Props {
   question: string;
   address: `0x${string}`;
   txHash: `0x${string}`;
-  shareText: string;
   onForgeAnother: () => void;
 }
 
@@ -21,7 +20,6 @@ export function DeploySuccessModal({
   question,
   address,
   txHash,
-  shareText,
   onForgeAnother,
 }: Props) {
   const router = useRouter();
@@ -48,8 +46,9 @@ export function DeploySuccessModal({
     typeof window !== "undefined"
       ? `${window.location.origin}/market/${address}`
       : `/market/${address}`;
+  const castText = `I just deployed a prediction market on Base 🔮\n\n${question}`;
   const warpcastUrl = `https://warpcast.com/~/compose?text=${encodeURIComponent(
-    shareText,
+    castText,
   )}&embeds[]=${encodeURIComponent(marketUrl)}`;
 
   return (

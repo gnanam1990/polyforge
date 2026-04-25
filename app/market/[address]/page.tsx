@@ -1,53 +1,41 @@
-"use client";
+import type { Metadata } from "next";
+import { MarketPageClient } from "./MarketPageClient";
+import { fetchMarketServer } from "@/lib/contracts/fetchMarketServer";
 
-import { useParams } from "next/navigation";
-import { isAddress } from "viem";
-import { useMarket, marketDerived } from "@/lib/contracts/useMarket";
-import { VibeProvider } from "@/components/VibeProvider";
-import { VIBES } from "@/lib/vibes";
-import { Nav } from "@/components/Nav";
-import { MarketHero } from "@/components/market/MarketHero";
-import { MarketResolution } from "@/components/market/MarketResolution";
-import { MarketPriceChart } from "@/components/market/MarketPriceChart";
-import { MarketActivity } from "@/components/market/MarketActivity";
-import { MarketSidebar } from "@/components/market/MarketSidebar";
-import { MarketSkeleton } from "@/components/market/MarketSkeleton";
-import { MarketNotFound } from "@/components/market/MarketNotFound";
+type Props = { params: Promise<{ address: string }> };
 
-export default function MarketPage() {
-  const { address } = useParams<{ address: string }>();
-  const validAddress = address && isAddress(address) ? (address as `0x${string}`) : undefined;
-  const { market, isLoading, isError, refetch } = useMarket(validAddress);
+function getBaseUrl(): string {
+  return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001";
+}
 
-  if (!validAddress) return <MarketNotFound address={address} />;
-  if (isLoading) return <MarketSkeleton />;
-  if (isError || !market) return <MarketNotFound address={address} />;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { address } = await params;
+  const market = await fetchMarketServer(address);
 
-  const derived = marketDerived(market);
-  const vibe = VIBES[market.vibeKey];
+  const baseUrl = getBaseUrl();
+  const imageUrl = `${baseUrl}/api/frame/${address}/image`;
+  const marketUrl = `${baseUrl}/market/${address}`;
 
-  return (
-    <VibeProvider vibe={vibe}>
-      <div style={{ background: "var(--bg)", color: "var(--fg)" }}>
-        <Nav />
-        <main className="min-h-screen">
-          <MarketHero market={market} derived={derived} />
-          <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-24 pt-8 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <MarketResolution market={market} />
-              <MarketPriceChart market={market} />
-              <MarketActivity market={market} />
-            </div>
-            <div className="lg:col-span-1">
-              <MarketSidebar
-                market={market}
-                derived={derived}
-                refetchMarket={() => void refetch()}
-              />
-            </div>
-          </div>
-        </main>
-      </div>
-    </VibeProvider>
-  );
+  return {
+    title: `${market.question} | PolyForge`,
+    description: market.description || "Prediction market on Base",
+    openGraph: {
+      title: market.question,
+      description: market.description,
+      images: [{ url: imageUrl, width: 1200, height: 630 }],
+    },
+    other: {
+      "fc:frame": "vNext",
+      "fc:frame:image": imageUrl,
+      "fc:frame:image:aspect_ratio": "1.91:1",
+      "fc:frame:button:1": "View Market",
+      "fc:frame:button:1:action": "link",
+      "fc:frame:button:1:target": marketUrl,
+    },
+  };
+}
+
+export default async function MarketPage({ params }: Props) {
+  const { address } = await params;
+  return <MarketPageClient address={address} />;
 }

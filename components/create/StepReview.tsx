@@ -559,10 +559,6 @@ export function StepReview({
           question={question}
           address={create.newMarket}
           txHash={create.hash}
-          shareText={
-            generated?.metadata.shareText ??
-            "I forged a prediction market on PolyForge."
-          }
           onForgeAnother={handleForgeAnother}
         />
       )}
