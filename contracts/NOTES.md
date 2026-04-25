@@ -162,3 +162,29 @@ path is exercised. Acceptable for MVP.
 - Fix: if user's Step 1 description is < 20 chars, deploy uses `generated.resolution.resolutionCriteria` (the AI-drafted text shown in the review card).
 - All markets deployed after this commit correctly store description.
 - Affected existing markets: 0xfe9718dBdD3ebACd4e00b4439A5e2004010414DE
+
+## Stage 10 partial (parked)
+
+Indexer was scaffolded but historical event detection didn't work in time-budget. Status:
+
+✅ DONE:
+- Supabase Postgres set up (Mumbai region, free tier)
+- Ponder 0.16.6 installed and configured
+- Schema defined (market, trade, creator tables) — present in /indexer/ponder.schema.ts
+- Connection works (Session Pooler URL in .env.local)
+- Alchemy RPC integrated for higher throughput
+- Tables created in Supabase
+- Code committed (995c234)
+
+❌ NOT WORKING:
+- Backfill scans complete, but MarketCreated/Trade event handlers never fire
+- Root cause unknown after diagnostic pass: signature matches contract, address correct, start block valid
+- Possible causes to investigate next session: Ponder factory pattern config, network/RPC filtering, schema relations
+- Reference docs: https://ponder.sh/docs/contracts-and-networks/factory
+
+✅ FALLBACK:
+- Stage 9C's getLogs hook (lib/contracts/useMarketTrades.ts) works for last 10K blocks
+- Sufficient for MVP demo and Batches submission
+- Indexer to be revisited as Stage 10.5 polish post-submission
+
+DO NOT try to "fix" this without a fresh-headed debugging session. Schedule 2-3 focused hours when you can re-read Ponder docs and trace event flow end-to-end.
