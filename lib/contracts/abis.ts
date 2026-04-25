@@ -921,3 +921,33 @@ export const marketAbi = [
     "inputs": []
   }
 ] as const;
+
+export const mockOracleAbi = [
+  {
+    "type": "function",
+    "name": "resolve",
+    "inputs": [
+      { "name": "market", "type": "address", "internalType": "address" },
+      { "name": "outcome", "type": "uint8", "internalType": "enum PolyMarket.Outcome" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "requestResolution",
+    "inputs": [
+      { "name": "market", "type": "address", "internalType": "address" },
+      { "name": "question", "type": "string", "internalType": "string" }
+    ],
+    "outputs": [],
+    "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "requested",
+    "inputs": [{ "name": "", "type": "address", "internalType": "address" }],
+    "outputs": [{ "name": "", "type": "bool", "internalType": "bool" }],
+    "stateMutability": "view"
+  }
+] as const;

@@ -199,3 +199,9 @@ Indexer was scaffolded but historical event detection didn't work in time-budget
 - Indexer to be revisited as Stage 10.5 polish post-submission
 
 Code committed at 995c234. Do not rebuild without fresh focused session.
+
+## Stage 13A: MVP resolution flow
+- UI uses MockOracle.resolve(market, outcome) which is open to any caller in the MVP for fast Sepolia testing.
+- Pre-mainnet hardening: integrate real UMA Optimistic Oracle V3 with proper bond + dispute mechanics.
+- No separate "finalize" button: market.proposeResolution() flips Active→Resolving, then oracle.resolve() atomically calls market.finalizeResolution() to flip Resolving→Resolved. Two on-chain steps total, both callable by anyone.
+- Address shape: reused existing ADDRESSES[chainId].oracle rather than adding a duplicate MOCK_ORACLE map. Pre-mainnet, swap the Sepolia value for real UMA OOv3 adapter address.

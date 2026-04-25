@@ -48,23 +48,56 @@ export interface Market {
   canClaim: boolean;
 }
 
+export type MarketPhase =
+  | "active"
+  | "awaiting"
+  | "proposing"
+  | "disputing"
+  | "claimable"
+  | "cancelled";
+
 export interface MarketDerived {
   noPrice: number;
   isExpired: boolean;
   timeUntilDeadlineSeconds: number;
   isZeroLiquidity: boolean;
   disputeWindowEndsAt: number;
+  phase: MarketPhase;
+  canOpenResolution: boolean;
+  canResolve: boolean;
+  canClaim: boolean;
+  timeUntilClaimable: number;
 }
 
 export function marketDerived(market: Market): MarketDerived {
   const nowSec = Math.floor(Date.now() / 1000);
+  const disputeEnd =
+    market.resolvedAt > 0 ? market.resolvedAt + DISPUTE_WINDOW_SECONDS : 0;
+
+  let phase: MarketPhase;
+  if (market.status === "cancelled") {
+    phase = "cancelled";
+  } else if (market.status === "active") {
+    phase = nowSec < market.deadline ? "active" : "awaiting";
+  } else if (market.status === "resolving") {
+    phase = "proposing";
+  } else if (market.status === "resolved") {
+    phase = nowSec < disputeEnd ? "disputing" : "claimable";
+  } else {
+    phase = "active";
+  }
+
   return {
     noPrice: Math.max(0, Math.min(1, 1 - market.yesPrice)),
     isExpired: nowSec >= market.deadline,
     timeUntilDeadlineSeconds: market.deadline - nowSec,
     isZeroLiquidity: market.reserveYes === 0n && market.reserveNo === 0n,
-    disputeWindowEndsAt:
-      market.resolvedAt > 0 ? market.resolvedAt + DISPUTE_WINDOW_SECONDS : 0,
+    disputeWindowEndsAt: disputeEnd,
+    phase,
+    canOpenResolution: phase === "awaiting",
+    canResolve: phase === "proposing",
+    canClaim: phase === "claimable",
+    timeUntilClaimable: Math.max(0, disputeEnd - nowSec),
   };
 }
 

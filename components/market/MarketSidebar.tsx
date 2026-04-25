@@ -5,6 +5,7 @@ import { formatUnits } from "viem";
 import type { Market, MarketDerived } from "@/lib/contracts/useMarket";
 import { formatCountdown, formatUsdc } from "@/lib/market-format";
 import { TradingPanel } from "./TradingPanel";
+import { ResolutionPanel } from "./ResolutionPanel";
 import { PositionCard } from "./PositionCard";
 
 interface Props {
@@ -93,11 +94,20 @@ export function MarketSidebar({ market, derived, refetchMarket }: Props) {
           <Row label="Trades" value={market.totalTrades.toLocaleString()} />
         </dl>
 
-        <TradingPanel
-          market={market}
-          refetchMarket={refetchMarket}
-          className="mt-6"
-        />
+        {derived.phase === "active" ? (
+          <TradingPanel
+            market={market}
+            refetchMarket={refetchMarket}
+            className="mt-6"
+          />
+        ) : (
+          <ResolutionPanel
+            market={market}
+            derived={derived}
+            refetchMarket={refetchMarket}
+            className="mt-6"
+          />
+        )}
       </div>
     </aside>
   );
