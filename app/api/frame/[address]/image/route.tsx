@@ -3,6 +3,7 @@ import { fetchMarketServer } from "@/lib/contracts/fetchMarketServer";
 import { VIBES } from "@/lib/vibes";
 
 export const runtime = "edge";
+export const dynamic = "force-dynamic";
 
 export async function GET(
   _request: Request,
