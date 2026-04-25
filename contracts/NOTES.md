@@ -188,3 +188,14 @@ Indexer was scaffolded but historical event detection didn't work in time-budget
 - Indexer to be revisited as Stage 10.5 polish post-submission
 
 DO NOT try to "fix" this without a fresh-headed debugging session. Schedule 2-3 focused hours when you can re-read Ponder docs and trace event flow end-to-end.
+
+## Stage 10 partial (parked)
+
+Indexer was scaffolded but historical event detection didn't work in time-budget. Status:
+
+- DONE: Supabase Postgres set up, Ponder 0.16.6 installed, schema defined, connection works, Alchemy RPC integrated, tables created
+- NOT WORKING: Backfill scans complete but MarketCreated/Trade event handlers never fire. Root cause unknown after diagnostic pass.
+- FALLBACK: Stage 9C's getLogs hook works for last 10K blocks (sufficient for MVP demo)
+- Indexer to be revisited as Stage 10.5 polish post-submission
+
+Code committed at 995c234. Do not rebuild without fresh focused session.
