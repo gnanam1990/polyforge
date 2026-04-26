@@ -27,13 +27,8 @@ interface Props {
  * CSS variable overrides applied to each panel's wrapper. The vibe-themed
  * panels use --bg / --bg-elev / --fg / --muted / --border for their
  * surfaces. We flatten those to white + NIGHT so the panels render as
- * white postcards. --accent / --yes / --no inherit from VibeProvider so
- * action buttons keep vibe colors.
- *
- * Known caveat: where the panels render `color: var(--bg)` for button
- * text on a vibe-colored background, that becomes white-on-accent. Fine
- * for cyberpunk / minimal / retro / brutalist (saturated accents). Poor
- * contrast on degen (#FFD700 yellow) — flagged as vibe-specific issue.
+ * white postcards. --accent / --yes / --no / --button-text inherit from
+ * VibeProvider so action buttons keep vibe colors with vibe-correct text.
  */
 const PANEL_OVERRIDES = {
   "--bg": "#FFFFFF",

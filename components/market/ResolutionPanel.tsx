@@ -224,7 +224,7 @@ function ProposingState({
               style={{
                 border: `var(--border-width) solid ${isSelected ? c.color : "var(--border)"}`,
                 background: isSelected ? c.color : "transparent",
-                color: isSelected ? "var(--bg)" : "var(--fg)",
+                color: isSelected ? "var(--button-text)" : "var(--fg)",
                 fontFamily: "var(--font-display)",
                 cursor: busy ? "not-allowed" : "pointer",
                 opacity: busy && !isSelected ? 0.5 : 1,
@@ -411,7 +411,7 @@ function ActionButton({
       style={{
         background: disabled ? "transparent" : "var(--accent)",
         border: "var(--border-width) solid var(--border)",
-        color: disabled ? "var(--fg)" : "var(--bg)",
+        color: disabled ? "var(--fg)" : "var(--button-text)",
         opacity: disabled ? 0.6 : 1,
         fontFamily: "var(--font-display)",
         cursor: disabled || busy ? "not-allowed" : "pointer",

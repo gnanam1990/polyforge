@@ -219,7 +219,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           className="px-3 py-3 text-sm transition-colors"
           style={{
             background: yesSide ? "var(--yes)" : "transparent",
-            color: yesSide ? "var(--bg)" : "var(--fg)",
+            color: yesSide ? "var(--button-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
           }}
         >
@@ -234,7 +234,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           className="px-3 py-3 text-sm transition-colors"
           style={{
             background: !yesSide ? "var(--no)" : "transparent",
-            color: !yesSide ? "var(--bg)" : "var(--fg)",
+            color: !yesSide ? "var(--button-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
           }}
         >
@@ -428,7 +428,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
         style={{
           background: disabled || busy ? "transparent" : "var(--accent)",
           border: "var(--border-width) solid var(--border)",
-          color: disabled || busy ? "var(--fg)" : "var(--bg)",
+          color: disabled || busy ? "var(--fg)" : "var(--button-text)",
           opacity: disabled || busy ? 0.6 : 1,
           fontFamily: "var(--font-display)",
           cursor: disabled || busy ? "not-allowed" : "pointer",

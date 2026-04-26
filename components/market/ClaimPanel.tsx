@@ -262,7 +262,7 @@ function ClaimButton({
       style={{
         background: disabled ? "transparent" : "var(--accent)",
         border: "var(--border-width) solid var(--border)",
-        color: disabled ? "var(--fg)" : "var(--bg)",
+        color: disabled ? "var(--fg)" : "var(--button-text)",
         opacity: disabled ? 0.6 : 1,
         fontFamily: "var(--font-display)",
         cursor: disabled || busy ? "not-allowed" : "pointer",

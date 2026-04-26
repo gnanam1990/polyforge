@@ -20,6 +20,7 @@ export interface Vibe {
     accent: string;
     yes: string;
     no: string;
+    buttonText: string;
   };
   typography: {
     displayFont: string;
@@ -63,6 +64,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#00FFA3",
       yes: "#00FFA3",
       no: "#FF2E7E",
+      buttonText: "#FFFFFF",
     },
     typography: {
       displayFont: MONO_STACK,
@@ -93,6 +95,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#0052FF",
       yes: "#0052FF",
       no: "#111111",
+      buttonText: "#FFFFFF",
     },
     typography: {
       displayFont: SATOSHI_STACK,
@@ -123,6 +126,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#FFD700",
       yes: "#FFD700",
       no: "#C1121F",
+      buttonText: "#0A0B1F",
     },
     typography: {
       displayFont: FRAUNCES_STACK,
@@ -153,6 +157,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#7A9E7E",
       yes: "#7A9E7E",
       no: "#C97B63",
+      buttonText: "#FFFFFF",
     },
     typography: {
       displayFont: FRAUNCES_STACK,
@@ -185,6 +190,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#FF6B35",
       yes: "#FF6B35",
       no: "#4ECDC4",
+      buttonText: "#FFFFFF",
     },
     typography: {
       displayFont: VT323_STACK,
@@ -215,6 +221,7 @@ export const VIBES: Record<VibeKey, Vibe> = {
       accent: "#FF0000",
       yes: "#FF0000",
       no: "#000000",
+      buttonText: "#FFFFFF",
     },
     typography: {
       displayFont: COURIER_STACK,
