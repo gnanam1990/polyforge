@@ -61,7 +61,10 @@ const OUTCOME_LABELS: Record<number, "yes" | "no" | "invalid"> = {
   3: "invalid",
 };
 
-const client = createPublicClient({ chain: baseSepolia, transport: http() });
+const client = createPublicClient({
+  chain: baseSepolia,
+  transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org"),
+});
 
 // Per-call tolerance: if Sepolia's public RPC rate-limits one of our 13+
 // parallel getLogs calls, we don't want the whole feed to vanish. Wrap each
