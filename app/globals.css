@@ -95,6 +95,16 @@ body {
   }
 }
 
+@keyframes pf-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 .gradient-base-italic {
   background: linear-gradient(
     90deg,

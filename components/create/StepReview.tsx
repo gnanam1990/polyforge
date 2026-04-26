@@ -19,18 +19,13 @@ import {
   MONO,
   NIGHT,
   postcardCardStyle,
+  Pulse,
   SANS,
   SERIF,
   SUN,
 } from "@/lib/onchain-summer-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const GEN_STEPS = [
-  "Parsing question…",
-  "Drafting resolution…",
-  "Generating copy…",
-] as const;
 
 const READINESS = [
   { label: "Smart contract", detail: "Audited CPMM template" },
@@ -114,7 +109,6 @@ export function StepReview({
 }: Props) {
   const chainId = useChainId();
   const { isConnected } = useAccount();
-  const [genStage, setGenStage] = useState(0);
   const [generated, setGenerated] = useState<GenerateResponse | null>(null);
   const [error, setError] = useState<ErrorState>({ kind: "none" });
   const [showEdgeCases, setShowEdgeCases] = useState(false);
@@ -128,13 +122,6 @@ export function StepReview({
   async function generate() {
     setError({ kind: "none" });
     setGenerated(null);
-    setGenStage(0);
-
-    const stageTimers = [
-      setTimeout(() => setGenStage(1), 300),
-      setTimeout(() => setGenStage(2), 3000),
-      setTimeout(() => setGenStage(3), 6000),
-    ];
 
     try {
       const res = await fetch("/api/generate", {
@@ -165,15 +152,12 @@ export function StepReview({
       }
 
       const data = (await res.json()) as GenerateResponse;
-      setGenStage(3);
       setGenerated(data);
     } catch (err) {
       setError({
         kind: "server",
         message: err instanceof Error ? err.message : "Network error",
       });
-    } finally {
-      stageTimers.forEach(clearTimeout);
     }
   }
 
@@ -355,49 +339,26 @@ export function StepReview({
               className="text-[10px] uppercase tracking-[0.42em]"
               style={{ fontFamily: MONO, color: BASE }}
             >
-              ✦ generating your market
+              ✦ drafting your market
             </div>
-            <ul className="mt-5 space-y-3">
-              {GEN_STEPS.map((label, i) => {
-                const active = genStage >= i + 1;
-                return (
-                  <motion.li
-                    key={label}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: active ? 1 : 0.35, x: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex items-center gap-3"
-                  >
-                    <span
-                      className="grid h-7 w-7 place-items-center rounded-full"
-                      style={{
-                        background: active ? NIGHT : "rgba(10,11,31,0.08)",
-                        color: active ? SUN : NIGHT,
-                        border: active
-                          ? "none"
-                          : "1.5px solid rgba(10,11,31,0.2)",
-                      }}
-                    >
-                      {active ? (
-                        <Check size={13} strokeWidth={3} />
-                      ) : (
-                        <Loader2 size={13} className="animate-spin" />
-                      )}
-                    </span>
-                    <span
-                      className="text-sm"
-                      style={{
-                        color: NIGHT,
-                        fontFamily: SANS,
-                        fontWeight: active ? 600 : 400,
-                      }}
-                    >
-                      {label}
-                    </span>
-                  </motion.li>
-                );
-              })}
-            </ul>
+            <h3
+              className="mt-3"
+              style={{
+                fontFamily: SERIF,
+                fontStyle: "italic",
+                fontSize: 24,
+                color: NIGHT,
+                letterSpacing: "-0.015em",
+              }}
+            >
+              Drafting resolution criteria
+              <AnimatedDots />
+            </h3>
+            <div className="mt-6 space-y-3">
+              <Pulse className="h-3 w-full rounded-full" />
+              <Pulse className="h-3 w-5/6 rounded-full" />
+              <Pulse className="h-3 w-3/4 rounded-full" />
+            </div>
           </motion.div>
         ) : (
           <motion.div
@@ -725,5 +686,23 @@ export function StepReview({
         />
       )}
     </motion.section>
+  );
+}
+
+function AnimatedDots() {
+  return (
+    <span className="inline-flex" aria-hidden>
+      {[0, 0.2, 0.4].map((delay, i) => (
+        <span
+          key={i}
+          style={{
+            animation: "pf-pulse 1.4s ease-in-out infinite",
+            animationDelay: `${delay}s`,
+          }}
+        >
+          .
+        </span>
+      ))}
+    </span>
   );
 }

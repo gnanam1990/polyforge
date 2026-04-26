@@ -11,6 +11,7 @@ import {
   NIGHT,
   PINK,
   Polaroid,
+  PolaroidSkeleton,
   SANS,
   SectionHeader,
   SERIF,
@@ -149,9 +150,7 @@ export default function Home() {
               title="from the road"
               subtitle="every market live on base"
             />
-            {markets.length === 0 ? (
-              <EmptyMarkets isLoading={isLoading} />
-            ) : (
+            {markets.length > 0 ? (
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {markets.map((m, i) => (
                   <Polaroid key={m.address} m={m} index={i + 1} />
@@ -160,6 +159,10 @@ export default function Home() {
                   <ShowMoreTile remaining={totalMarkets - markets.length} />
                 )}
               </div>
+            ) : isLoading ? (
+              <PolaroidSkeleton count={6} />
+            ) : (
+              <EmptyMarkets />
             )}
           </section>
 
@@ -298,7 +301,7 @@ function Step({
   );
 }
 
-function EmptyMarkets({ isLoading }: { isLoading: boolean }) {
+function EmptyMarkets() {
   return (
     <div
       className="mt-8 rounded-2xl p-12 text-center"
@@ -317,29 +320,20 @@ function EmptyMarkets({ isLoading }: { isLoading: boolean }) {
           letterSpacing: "-0.02em",
         }}
       >
-        {isLoading
-          ? "Reading the postcards…"
-          : "No postcards from the road yet."}
+        Be the first to forge a market.
       </h3>
-      {!isLoading && (
-        <>
-          <p className="mx-auto mt-3 max-w-md" style={{ opacity: 0.7 }}>
-            Be the first to forge a market on Polyforge.
-          </p>
-          <Link
-            href="/create"
-            className="mt-5 inline-block rounded-full px-6 py-3 text-base font-semibold"
-            style={{
-              background: NIGHT,
-              color: SUN,
-              boxShadow:
-                "0 12px 28px -10px rgba(10,11,31,0.5), inset 0 1px 0 rgba(255,255,255,0.08)",
-            }}
-          >
-            ✦ Forge the first one
-          </Link>
-        </>
-      )}
+      <Link
+        href="/create"
+        className="mt-5 inline-block rounded-full px-6 py-3 text-base font-semibold"
+        style={{
+          background: NIGHT,
+          color: SUN,
+          boxShadow:
+            "0 12px 28px -10px rgba(10,11,31,0.5), inset 0 1px 0 rgba(255,255,255,0.08)",
+        }}
+      >
+        ✦ Forge the first one
+      </Link>
     </div>
   );
 }

@@ -59,9 +59,60 @@ export function Sun() {
       />
       <style>{`
         @keyframes pf-spin { from { transform: translateX(-50%) rotate(0) } to { transform: translateX(-50%) rotate(360deg) } }
-        @keyframes pf-pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.45 } }
       `}</style>
     </>
+  );
+}
+
+/* ─── Pulse skeleton primitive ──────────────────────────────
+ * Gray rounded block with the pf-pulse opacity animation
+ * (defined in app/globals.css). Compose into bigger skeletons.
+ */
+export function Pulse({
+  className,
+  style,
+}: {
+  className?: string;
+  style?: CSSProperties;
+}) {
+  return (
+    <div
+      className={className}
+      style={{
+        background: "#E5E7EB",
+        animation: "pf-pulse 1.6s ease-in-out infinite",
+        ...style,
+      }}
+    />
+  );
+}
+
+/* ─── Polaroid grid skeleton ────────────────────────────────
+ * `count` defaults to 3 for the dashboard; pass 6 for the
+ * homepage live-markets section while useAllMarkets resolves.
+ */
+export function PolaroidSkeleton({ count = 3 }: { count?: number }) {
+  return (
+    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {Array.from({ length: count }).map((_, i) => (
+        <div
+          key={i}
+          className="block rounded-md bg-white p-3 shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
+          style={{ transform: `rotate(${(i % 3) - 1}deg)` }}
+        >
+          <Pulse
+            className="aspect-[4/3] rounded-sm"
+            style={{
+              background: "linear-gradient(135deg, #E5E7EB 0%, #C7CAD1 100%)",
+            }}
+          />
+          <div className="mt-3 space-y-2">
+            <Pulse className="h-3 w-3/4 rounded-full" />
+            <Pulse className="h-3 w-1/2 rounded-full" />
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 

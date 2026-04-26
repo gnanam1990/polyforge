@@ -20,6 +20,8 @@ import {
   PINK,
   pluralize,
   Polaroid,
+  PolaroidSkeleton,
+  Pulse,
   SANS,
   SectionHeader,
   SERIF,
@@ -240,7 +242,7 @@ export function OnchainSummerDashboard({
                   className="mt-5 text-sm"
                   style={{ color: "#5C6470" }}
                 >
-                  No open positions on your markets.
+                  Quiet boardwalk. No positions yet.
                 </p>
               ) : (
                 <ul className="mt-5 space-y-4">
@@ -409,44 +411,6 @@ export function OnchainSummerDashboard({
 /* — pieces — */
 
 
-function PolaroidSkeleton() {
-  return (
-    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 3 }).map((_, i) => (
-        <div
-          key={i}
-          className="block rounded-md bg-white p-3 shadow-[0_18px_40px_rgba(0,0,0,0.18)]"
-          style={{ transform: `rotate(${(i % 3) - 1}deg)` }}
-        >
-          <div
-            className="aspect-[4/3] rounded-sm"
-            style={{
-              background: "linear-gradient(135deg, #E5E7EB 0%, #C7CAD1 100%)",
-              animation: "pf-pulse 1.6s ease-in-out infinite",
-            }}
-          />
-          <div className="mt-3 space-y-2">
-            <div
-              className="h-3 w-3/4 rounded-full"
-              style={{
-                background: "#E5E7EB",
-                animation: "pf-pulse 1.6s ease-in-out infinite",
-              }}
-            />
-            <div
-              className="h-3 w-1/2 rounded-full"
-              style={{
-                background: "#E5E7EB",
-                animation: "pf-pulse 1.6s ease-in-out infinite",
-              }}
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function ActivitySkeleton() {
   return (
     <ol className="mt-5 space-y-3">
@@ -456,20 +420,8 @@ function ActivitySkeleton() {
           className="flex items-center gap-3 border-b pb-2 text-sm last:border-0"
           style={{ borderColor: "rgba(10,11,31,0.1)" }}
         >
-          <span
-            className="h-5 w-20 rounded-full"
-            style={{
-              background: "#E5E7EB",
-              animation: "pf-pulse 1.6s ease-in-out infinite",
-            }}
-          />
-          <span
-            className="h-3 flex-1 rounded-full"
-            style={{
-              background: "#E5E7EB",
-              animation: "pf-pulse 1.6s ease-in-out infinite",
-            }}
-          />
+          <Pulse className="h-5 w-20 rounded-full" />
+          <Pulse className="h-3 flex-1 rounded-full" />
         </li>
       ))}
     </ol>
