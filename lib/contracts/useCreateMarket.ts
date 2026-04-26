@@ -1,34 +1,22 @@
 "use client";
 
 import { useMemo } from "react";
-import { useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { decodeEventLog } from "viem";
 import { ADDRESSES, type SupportedChainId } from "./addresses";
 import { factoryAbi } from "./abis";
+import { useSponsorableWrite } from "./useSponsorableWrite";
 
 export function useCreateMarket(chainId: SupportedChainId | undefined) {
-  const {
-    writeContract,
-    data: hash,
-    isPending,
-    error: writeError,
-    reset,
-  } = useWriteContract();
-
-  const {
-    data: receipt,
-    isLoading: isConfirming,
-    error: receiptError,
-  } = useWaitForTransactionReceipt({ hash });
+  const w = useSponsorableWrite();
 
   const newMarket = useMemo<`0x${string}` | undefined>(() => {
-    if (!receipt || receipt.status !== "success") return undefined;
-    for (const log of receipt.logs) {
+    if (!w.receipt || !w.isSuccess) return undefined;
+    for (const log of w.receipt.logs) {
       try {
         const decoded = decodeEventLog({
           abi: factoryAbi,
           data: log.data,
-          topics: log.topics,
+          topics: log.topics as [signature: `0x${string}`, ...args: `0x${string}`[]],
         });
         if (decoded.eventName === "MarketCreated") {
           const args = decoded.args as { market: `0x${string}` };
@@ -39,7 +27,7 @@ export function useCreateMarket(chainId: SupportedChainId | undefined) {
       }
     }
     return undefined;
-  }, [receipt]);
+  }, [w.receipt, w.isSuccess]);
 
   function deploy(
     question: string,
@@ -49,7 +37,7 @@ export function useCreateMarket(chainId: SupportedChainId | undefined) {
   ) {
     if (!chainId) return;
     const factory = ADDRESSES[chainId].factory as `0x${string}`;
-    writeContract({
+    w.execute({
       address: factory,
       abi: factoryAbi,
       functionName: "createMarket",
@@ -59,12 +47,14 @@ export function useCreateMarket(chainId: SupportedChainId | undefined) {
 
   return {
     deploy,
-    hash,
-    isPending,
-    isConfirming,
-    isSuccess: !!receipt && receipt.status === "success",
-    error: writeError ?? receiptError,
+    hash: w.hash,
+    isPending: w.isPending,
+    isConfirming: w.isConfirming,
+    isSuccess: w.isSuccess,
+    error: w.error,
     newMarket,
-    reset,
+    reset: w.reset,
+    isSponsored: w.isSponsored,
+    sponsorability: w.sponsorability,
   };
 }

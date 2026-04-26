@@ -11,6 +11,7 @@ import { useApproveUsdc } from "@/lib/contracts/useApproveUsdc";
 import { useBuy } from "@/lib/contracts/useBuy";
 import { quoteBuy, BPS_DENOM, ONE_E18 } from "@/lib/contracts/quote";
 import type { SupportedChainId } from "@/lib/contracts/addresses";
+import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 
 interface Props {
   market: Market;
@@ -418,13 +419,17 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
         </div>
       )}
 
+      <div className="mt-3 flex justify-end">
+        <SponsorshipBadge />
+      </div>
+
       {/* Action button */}
       <button
         type="button"
         onClick={onClick}
         disabled={disabled || busy}
         title={tooltip}
-        className="mt-4 w-full rounded-[var(--radius)] px-4 py-3 text-sm transition-opacity"
+        className="mt-2 w-full rounded-[var(--radius)] px-4 py-3 text-sm transition-opacity"
         style={{
           background: disabled || busy ? "transparent" : "var(--accent)",
           border: "var(--border-width) solid var(--border)",

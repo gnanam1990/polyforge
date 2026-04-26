@@ -3,7 +3,8 @@
 import { ExternalLink } from "lucide-react";
 import { formatUnits } from "viem";
 import { useMarketTrades, type Trade } from "@/lib/contracts/useMarketTrades";
-import { formatTimeAgo, shortAddr } from "@/lib/market-format";
+import { formatTimeAgo } from "@/lib/market-format";
+import { Basename } from "@/components/Basename";
 import {
   BASE,
   MONO,
@@ -124,9 +125,11 @@ function TradeRow({ trade }: { trade: Trade }) {
       >
         {sideLabel}
       </span>
-      <span className="truncate" style={{ color: NIGHT, fontWeight: 500 }}>
-        {shortAddr(trade.trader)}
-      </span>
+      <Basename
+        address={trade.trader}
+        className="truncate"
+        style={{ color: NIGHT, fontWeight: 500 }}
+      />
       <span className="tabular-nums text-right" style={{ color: NIGHT, fontWeight: 600 }}>
         {usdcLabel}
       </span>

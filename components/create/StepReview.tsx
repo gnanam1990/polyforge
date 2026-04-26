@@ -14,6 +14,7 @@ import { useCreateMarket } from "@/lib/contracts/useCreateMarket";
 import { VIBE_KEY_TO_INDEX } from "@/lib/contracts/factory";
 import type { SupportedChainId } from "@/lib/contracts/addresses";
 import { DeploySuccessModal } from "./DeploySuccessModal";
+import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 import {
   BASE,
   MONO,
@@ -652,12 +653,14 @@ export function StepReview({
         >
           ← Back
         </button>
-        <button
-          type="button"
-          onClick={handleDeploy}
-          disabled={disableDeploy}
-          title={disabledReason ?? undefined}
-          className="flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-transform"
+        <div className="flex items-center gap-3">
+          <SponsorshipBadge />
+          <button
+            type="button"
+            onClick={handleDeploy}
+            disabled={disableDeploy}
+            title={disabledReason ?? undefined}
+            className="flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-transform"
           style={{
             background: disableDeploy ? "#FFFFFF" : NIGHT,
             color: disableDeploy ? "rgba(10,11,31,0.5)" : SUN,
@@ -671,9 +674,10 @@ export function StepReview({
               : "0 12px 28px -10px rgba(10,11,31,0.5)",
           }}
         >
-          {deployBusy && <Loader2 size={16} className="animate-spin" />}
-          {deployLabel}
-        </button>
+            {deployBusy && <Loader2 size={16} className="animate-spin" />}
+            {deployLabel}
+          </button>
+        </div>
       </div>
 
       {create.isSuccess && create.newMarket && create.hash && (

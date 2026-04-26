@@ -2,7 +2,8 @@
 
 import { ExternalLink } from "lucide-react";
 import type { Market } from "@/lib/contracts/useMarket";
-import { shortAddr, formatDeadlineDate } from "@/lib/market-format";
+import { formatDeadlineDate } from "@/lib/market-format";
+import { Basename } from "@/components/Basename";
 import {
   BASE,
   MONO,
@@ -69,7 +70,7 @@ export function MarketResolution({ market }: Props) {
             className="inline-flex items-center gap-1 underline-offset-2 hover:underline"
             style={{ fontFamily: MONO, color: NIGHT, fontWeight: 600 }}
           >
-            {shortAddr(market.creator)}
+            <Basename address={market.creator} />
             <ExternalLink size={11} />
           </a>
         </div>

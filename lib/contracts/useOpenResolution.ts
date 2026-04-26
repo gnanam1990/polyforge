@@ -1,26 +1,14 @@
 "use client";
 
-import { useWriteContract, useWaitForTransactionReceipt } from "wagmi";
 import { marketAbi } from "./abis";
+import { useSponsorableWrite } from "./useSponsorableWrite";
 
 export function useOpenResolution(market: `0x${string}` | undefined) {
-  const {
-    writeContract,
-    data: hash,
-    isPending,
-    error: writeError,
-    reset,
-  } = useWriteContract();
-
-  const {
-    isLoading: isConfirming,
-    isSuccess,
-    error: receiptError,
-  } = useWaitForTransactionReceipt({ hash });
+  const w = useSponsorableWrite();
 
   function open() {
     if (!market) return;
-    writeContract({
+    w.execute({
       address: market,
       abi: marketAbi,
       functionName: "proposeResolution",
@@ -29,11 +17,13 @@ export function useOpenResolution(market: `0x${string}` | undefined) {
 
   return {
     open,
-    hash,
-    isPending,
-    isConfirming,
-    isSuccess,
-    error: writeError ?? receiptError,
-    reset,
+    hash: w.hash,
+    isPending: w.isPending,
+    isConfirming: w.isConfirming,
+    isSuccess: w.isSuccess,
+    error: w.error,
+    reset: w.reset,
+    isSponsored: w.isSponsored,
+    sponsorability: w.sponsorability,
   };
 }

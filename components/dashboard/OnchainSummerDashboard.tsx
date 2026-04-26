@@ -402,7 +402,7 @@ export function OnchainSummerDashboard({
           </section>
         )}
 
-        <SummerFooter address={shortAddr(creator.address)} />
+        <SummerFooter address={displayName} />
       </div>
     </main>
   );

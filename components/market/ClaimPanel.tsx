@@ -8,6 +8,7 @@ import { useChainGuard } from "@/lib/hooks/useChainGuard";
 import { useClaim } from "@/lib/contracts/useClaim";
 import { usePosition } from "@/lib/contracts/usePosition";
 import { computePayout } from "@/lib/market-format";
+import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 
 interface Props {
   market: Market;
@@ -254,22 +255,27 @@ function ClaimButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled || busy}
-      className="mt-4 w-full rounded-[var(--radius)] px-4 py-3 text-sm transition-opacity"
-      style={{
-        background: disabled ? "transparent" : "var(--accent)",
-        border: "var(--border-width) solid var(--border)",
-        color: disabled ? "var(--fg)" : "var(--button-text)",
-        opacity: disabled ? 0.6 : 1,
-        fontFamily: "var(--font-display)",
-        cursor: disabled || busy ? "not-allowed" : "pointer",
-      }}
-    >
-      {label}
-    </button>
+    <>
+      <div className="mt-3 flex justify-end">
+        <SponsorshipBadge />
+      </div>
+      <button
+        type="button"
+        onClick={onClick}
+        disabled={disabled || busy}
+        className="mt-2 w-full rounded-[var(--radius)] px-4 py-3 text-sm transition-opacity"
+        style={{
+          background: disabled ? "transparent" : "var(--accent)",
+          border: "var(--border-width) solid var(--border)",
+          color: disabled ? "var(--fg)" : "var(--button-text)",
+          opacity: disabled ? 0.6 : 1,
+          fontFamily: "var(--font-display)",
+          cursor: disabled || busy ? "not-allowed" : "pointer",
+        }}
+      >
+        {label}
+      </button>
+    </>
   );
 }
 
