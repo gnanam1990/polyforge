@@ -314,22 +314,34 @@ export function OnchainSummerDashboard({
                 <ol className="mt-5 space-y-3">
                   {activity.map((a, i) => {
                     const v = VIBE_ACCENTS[a.vibe];
-                    const verb =
-                      a.kind === "create"
-                        ? "Sent a market"
-                        : a.kind === "trade"
-                          ? `Bought ${a.side}`
-                          : a.kind === "claim"
-                            ? "Cashed in"
-                            : "Pocketed fees";
-                    const right =
-                      a.kind === "trade"
-                        ? fmtUsd(a.amountUsd)
-                        : a.kind === "claim"
-                          ? `+${fmtUsd(a.payoutUsd)}`
-                          : a.kind === "fees"
-                            ? `+${fmtUsd(a.amountUsd)}`
-                            : "—";
+                    let verb: string;
+                    let right: string;
+                    switch (a.kind) {
+                      case "create":
+                        verb = "Sent a market";
+                        right = "—";
+                        break;
+                      case "trade":
+                        verb = `Bought ${a.side}`;
+                        right = fmtUsd(a.amountUsd);
+                        break;
+                      case "propose":
+                        verb = "Opened resolution";
+                        right = "—";
+                        break;
+                      case "resolve":
+                        verb = `Resolved ${a.outcome.toUpperCase()}`;
+                        right = "—";
+                        break;
+                      case "claim":
+                        verb = "Cashed in";
+                        right = `+${fmtUsd(a.payoutUsd)}`;
+                        break;
+                      case "fees":
+                        verb = "Pocketed fees";
+                        right = `+${fmtUsd(a.amountUsd)}`;
+                        break;
+                    }
                     return (
                       <li
                         key={`${a.marketAddress}-${i}`}

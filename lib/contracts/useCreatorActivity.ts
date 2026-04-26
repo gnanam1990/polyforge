@@ -37,6 +37,9 @@ const MARKET_CREATED = parseAbiItem(
 const TRADE = parseAbiItem(
   "event Trade(address indexed trader, bool yesSide, uint256 collateralIn, uint256 sharesOut, uint256 newYesPrice)",
 );
+const RESOLUTION_PROPOSED = parseAbiItem(
+  "event ResolutionProposed(uint256 proposedAt)",
+);
 const RESOLVED = parseAbiItem("event Resolved(uint8 finalOutcome)");
 const CLAIMED = parseAbiItem(
   "event Claimed(address indexed trader, uint256 payout)",
@@ -45,7 +48,18 @@ const FEES_WITHDRAWN = parseAbiItem(
   "event FeesWithdrawn(address indexed recipient, uint256 amount)",
 );
 
+// Public Sepolia RPC caps eth_getLogs at 10K blocks per call. We need broader
+// coverage than that to see "today" — Sepolia produces ~2s blocks → 10K is
+// only ~5h. Sweep 3 sequential chunks (~30K blocks ≈ 16h) to catch the most
+// recent day of activity. Each chunk is wrapped in safeGetLogs so a failure
+// in one chunk doesn't take the whole scan down.
 const LOG_WINDOW_BLOCKS = 9_990n;
+const MAX_CHUNKS = 3;
+const OUTCOME_LABELS: Record<number, "yes" | "no" | "invalid"> = {
+  1: "yes",
+  2: "no",
+  3: "invalid",
+};
 
 const client = createPublicClient({ chain: baseSepolia, transport: http() });
 
@@ -64,6 +78,28 @@ async function safeGetLogs<T>(
     }
     return [];
   }
+}
+
+/**
+ * Sweep `MAX_CHUNKS` consecutive 9990-block windows backwards from `latest`,
+ * concatenating results. Stops early at block 0. Each chunk failure-tolerant.
+ */
+async function scanRange<T>(
+  label: string,
+  latest: bigint,
+  fn: (from: bigint, to: bigint) => Promise<T[]>,
+): Promise<T[]> {
+  const out: T[] = [];
+  let cursor = latest;
+  for (let i = 0; i < MAX_CHUNKS; i++) {
+    if (cursor === 0n) break;
+    const from = cursor > LOG_WINDOW_BLOCKS ? cursor - LOG_WINDOW_BLOCKS : 0n;
+    const chunk = await safeGetLogs(`${label}#${i}`, () => fn(from, cursor));
+    out.push(...chunk);
+    if (from === 0n) break;
+    cursor = from - 1n;
+  }
+  return out;
 }
 
 interface Args {
@@ -112,64 +148,69 @@ export function useCreatorActivity({
     async function scan() {
       try {
         const latest = await client.getBlockNumber();
-        const fromBlock =
-          latest > LOG_WINDOW_BLOCKS ? latest - LOG_WINDOW_BLOCKS : 0n;
 
-        // Fetch every event class in parallel, each tolerant of its own
-        // failure. Per-market filters use the markets[] list; factory
-        // MarketCreated is filtered by creator.
         const [createdLogs, ...perMarketLogs] = await Promise.all([
-          safeGetLogs("MarketCreated", () =>
+          scanRange("MarketCreated", latest, (from, to) =>
             client.getLogs({
               address: factoryAddr,
               event: MARKET_CREATED,
               args: { creator: creator as `0x${string}` },
-              fromBlock,
-              toBlock: latest,
+              fromBlock: from,
+              toBlock: to,
             }),
           ),
           ...marketAddresses.map(async (addr) => {
-            const [tradeLogs, resolvedLogs, claimedLogs, feesLogs] =
+            const tag = addr.slice(0, 8);
+            const [tradeLogs, proposedLogs, resolvedLogs, claimedLogs, feesLogs] =
               await Promise.all([
-                safeGetLogs(`Trade@${addr.slice(0, 8)}`, () =>
+                scanRange(`Trade@${tag}`, latest, (from, to) =>
                   client.getLogs({
                     address: addr,
                     event: TRADE,
                     args: { trader: creator as `0x${string}` },
-                    fromBlock,
-                    toBlock: latest,
+                    fromBlock: from,
+                    toBlock: to,
                   }),
                 ),
-                safeGetLogs(`Resolved@${addr.slice(0, 8)}`, () =>
+                scanRange(`ResolutionProposed@${tag}`, latest, (from, to) =>
+                  client.getLogs({
+                    address: addr,
+                    event: RESOLUTION_PROPOSED,
+                    fromBlock: from,
+                    toBlock: to,
+                  }),
+                ),
+                scanRange(`Resolved@${tag}`, latest, (from, to) =>
                   client.getLogs({
                     address: addr,
                     event: RESOLVED,
-                    fromBlock,
-                    toBlock: latest,
+                    fromBlock: from,
+                    toBlock: to,
                   }),
                 ),
-                safeGetLogs(`Claimed@${addr.slice(0, 8)}`, () =>
+                scanRange(`Claimed@${tag}`, latest, (from, to) =>
                   client.getLogs({
                     address: addr,
                     event: CLAIMED,
                     args: { trader: creator as `0x${string}` },
-                    fromBlock,
-                    toBlock: latest,
+                    fromBlock: from,
+                    toBlock: to,
                   }),
                 ),
-                safeGetLogs(`FeesWithdrawn@${addr.slice(0, 8)}`, () =>
+                scanRange(`FeesWithdrawn@${tag}`, latest, (from, to) =>
                   client.getLogs({
                     address: addr,
                     event: FEES_WITHDRAWN,
                     args: { recipient: creator as `0x${string}` },
-                    fromBlock,
-                    toBlock: latest,
+                    fromBlock: from,
+                    toBlock: to,
                   }),
                 ),
               ]);
             return {
               addr,
               tradeLogs,
+              proposedLogs,
               resolvedLogs,
               claimedLogs,
               feesLogs,
@@ -183,6 +224,7 @@ export function useCreatorActivity({
           ...createdLogs,
           ...perMarketLogs.flatMap((p) => [
             ...p.tradeLogs,
+            ...p.proposedLogs,
             ...p.resolvedLogs,
             ...p.claimedLogs,
             ...p.feesLogs,
@@ -264,15 +306,31 @@ export function useCreatorActivity({
               amountUsd: Number(formatUnits(log.args.amount as bigint, 6)),
             });
           }
-          // Resolved isn't tied to creator action; surface anyway since
-          // it's their market.
+          for (const log of p.proposedLogs) {
+            const ts = blockTs.get(log.blockNumber!) ?? 0;
+            out.push({
+              kind: "propose",
+              ts,
+              relative: relativeTime(ts),
+              question: meta.question,
+              vibe: meta.vibe,
+              marketAddress: p.addr,
+            });
+          }
           for (const log of p.resolvedLogs) {
             const ts = blockTs.get(log.blockNumber!) ?? 0;
-            // Reuse 'fees' frame? No — represent as "create" semantically?
-            // Cleaner: skip for v14B, the activity feed shows actions BY
-            // the creator. Resolved is a state change of the market.
-            void log;
-            void ts;
+            const code = Number(log.args.finalOutcome);
+            const outcome = OUTCOME_LABELS[code];
+            if (!outcome) continue;
+            out.push({
+              kind: "resolve",
+              ts,
+              relative: relativeTime(ts),
+              question: meta.question,
+              vibe: meta.vibe,
+              marketAddress: p.addr,
+              outcome,
+            });
           }
         }
 

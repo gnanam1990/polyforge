@@ -37,43 +37,28 @@ export interface DashboardPosition {
   currentPrice: number;
 }
 
+interface ActivityBase {
+  ts: number;
+  relative: string;
+  question: string;
+  vibe: VibeKey;
+  marketAddress: `0x${string}`;
+}
+
 export type DashboardActivity =
-  | {
-      kind: "create";
-      ts: number;
-      relative: string;
-      question: string;
-      vibe: VibeKey;
-      marketAddress: `0x${string}`;
-    }
-  | {
+  | (ActivityBase & { kind: "create" })
+  | (ActivityBase & {
       kind: "trade";
-      ts: number;
-      relative: string;
-      question: string;
-      vibe: VibeKey;
-      marketAddress: `0x${string}`;
       side: "YES" | "NO";
       amountUsd: number;
-    }
-  | {
-      kind: "claim";
-      ts: number;
-      relative: string;
-      question: string;
-      vibe: VibeKey;
-      marketAddress: `0x${string}`;
-      payoutUsd: number;
-    }
-  | {
-      kind: "fees";
-      ts: number;
-      relative: string;
-      question: string;
-      vibe: VibeKey;
-      marketAddress: `0x${string}`;
-      amountUsd: number;
-    };
+    })
+  | (ActivityBase & { kind: "propose" })
+  | (ActivityBase & {
+      kind: "resolve";
+      outcome: "yes" | "no" | "invalid";
+    })
+  | (ActivityBase & { kind: "claim"; payoutUsd: number })
+  | (ActivityBase & { kind: "fees"; amountUsd: number });
 
 export const VIBE_ACCENTS: Record<
   VibeKey,
