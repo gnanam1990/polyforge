@@ -280,6 +280,7 @@ export function useCreatorActivity({
               amountUsd: Number(
                 formatUnits(log.args.collateralIn as bigint, 6),
               ),
+              shares: Number(formatUnits(log.args.sharesOut as bigint, 6)),
             });
           }
           for (const log of p.claimedLogs) {

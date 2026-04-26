@@ -59,8 +59,12 @@ export function OnchainSummerDashboard({
   marketsLoading,
   connectSlot,
 }: OnchainSummerDashboardProps) {
-  const hasNumbers = isConnected && creator.totalMarkets >= 0;
+  // Fix 14C-3: only show numbers once on-chain reads have settled. The
+  // previous `totalMarkets >= 0` was always true (non-negative int) and
+  // caused a flash of "0 markets / $0.00" before real data arrived.
+  const hasNumbers = isConnected && !marketsLoading;
   const hasMarkets = markets.length > 0;
+  const displayName = creator.basename ?? shortAddr(creator.address);
 
   return (
     <main
@@ -103,7 +107,9 @@ export function OnchainSummerDashboard({
               style={{ color: NIGHT, opacity: 0.8 }}
             >
               {hasNumbers
-                ? `${creator.totalMarkets} ${pluralize(creator.totalMarkets, "market")}, ${fmtUsd(creator.totalVolumeUsd)} of volume, ${creator.totalTrades.toLocaleString()} ${pluralize(creator.totalTrades, "trade")} along for the ride. The summer's been good to ${creator.basename ?? shortAddr(creator.address)}.`
+                ? isOwn
+                  ? `${creator.totalMarkets} ${pluralize(creator.totalMarkets, "market")}, ${fmtUsd(creator.totalVolumeUsd)} of volume, ${creator.totalTrades.toLocaleString()} ${pluralize(creator.totalTrades, "trade")} along for the ride. The summer's been good to ${displayName}.`
+                  : `${creator.totalMarkets} ${pluralize(creator.totalMarkets, "market")}, ${fmtUsd(creator.totalVolumeUsd)} of volume, ${creator.totalTrades.toLocaleString()} ${pluralize(creator.totalTrades, "trade")} along for the ride.`
                 : "Connect a wallet to see your markets, your volume, and the fees you've forgotten to withdraw."}
             </p>
           </div>
@@ -136,9 +142,6 @@ export function OnchainSummerDashboard({
             color={SUN}
             label="FEES TO COLLECT"
             value={hasNumbers ? fmtUsd(creator.claimableFeesUsd) : "—"}
-            cta={isOwn ? "Cash out →" : undefined}
-            ctaDisabled
-            ctaTooltip="Withdraw available in v2 — currently testnet only."
           />
         </section>
 
@@ -146,7 +149,11 @@ export function OnchainSummerDashboard({
         <section className="mt-16">
           <SectionHeader
             title="from the road"
-            subtitle="every market you've sent home"
+            subtitle={
+              isOwn
+                ? "every market you've sent home"
+                : `${displayName}'s markets`
+            }
           />
           {!isConnected ? (
             <div

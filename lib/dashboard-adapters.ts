@@ -51,6 +51,8 @@ export type DashboardActivity =
       kind: "trade";
       side: "YES" | "NO";
       amountUsd: number;
+      /** Outcome-token shares received in this trade (6-decimal scale → human). */
+      shares: number;
     })
   | (ActivityBase & { kind: "propose" })
   | (ActivityBase & {

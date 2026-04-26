@@ -64,6 +64,8 @@ const activity: DashboardActivity[] = MOCK_ACTIVITY.map((a) => {
       kind: "trade" as const,
       side: a.side,
       amountUsd: a.amountUsd,
+      // mock shares: assume 50¢ average so the preview's P&L stays at 0
+      shares: a.amountUsd / 0.5,
     };
   if (a.kind === "claim")
     return { ...base, kind: "claim" as const, payoutUsd: a.payoutUsd };
