@@ -14,7 +14,7 @@ const VIBE_MAP: VibeKey[] = [
 
 const client = createPublicClient({
   chain: baseSepolia,
-  transport: http(),
+  transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org"),
 });
 
 export interface ServerMarket {

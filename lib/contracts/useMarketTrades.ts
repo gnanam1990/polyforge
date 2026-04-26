@@ -19,7 +19,10 @@ const TRADE_EVENT = parseAbiItem(
   "event Trade(address indexed trader, bool yesSide, uint256 collateralIn, uint256 sharesOut, uint256 newYesPrice)",
 );
 
-const client = createPublicClient({ chain: baseSepolia, transport: http() });
+const client = createPublicClient({
+  chain: baseSepolia,
+  transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org"),
+});
 
 // Public Base Sepolia RPC caps eth_getLogs at 10K block range.
 // We query the most recent 10K blocks. For a market older than ~5h,

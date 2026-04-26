@@ -14,8 +14,14 @@ export const VIBE_KEY_TO_INDEX: Record<VibeKey, number> = {
 };
 
 const clients = {
-  8453: createPublicClient({ chain: base, transport: http() }),
-  84532: createPublicClient({ chain: baseSepolia, transport: http() }),
+  8453: createPublicClient({
+    chain: base,
+    transport: http(process.env.NEXT_PUBLIC_RPC_URL_MAINNET || "https://mainnet.base.org"),
+  }),
+  84532: createPublicClient({
+    chain: baseSepolia,
+    transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org"),
+  }),
 } as const;
 
 export async function readMarketCount(
