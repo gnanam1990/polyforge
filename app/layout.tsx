@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-[#05060A] text-[#EDEFF5] tabular-nums">
+      <body className="min-h-full flex flex-col tabular-nums">
         <Providers>{children}</Providers>
       </body>
     </html>

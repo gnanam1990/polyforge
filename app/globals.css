@@ -26,8 +26,11 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  /* Onchain Summer gradient — sky → sun → cream. Pages can override via
+     their own <main> background. Vibe-themed market detail content sits
+     inside white postcard cards on top of this. */
+  background: linear-gradient(180deg, #3B82F6 0%, #FFD12F 65%, #FFF8E0 100%);
+  color: #0A0B1F;
   font-family: "Satoshi", system-ui, sans-serif;
   font-feature-settings: "tnum";
 }
