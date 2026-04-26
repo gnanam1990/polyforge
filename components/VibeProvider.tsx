@@ -36,6 +36,8 @@ export function VibeProvider({
     "--yes": vibe.colors.yes,
     "--no": vibe.colors.no,
     "--button-text": vibe.colors.buttonText,
+    "--yes-text": vibe.colors.yesText,
+    "--no-text": vibe.colors.noText,
     "--font-display": vibe.typography.displayFont,
     "--font-body": vibe.typography.bodyFont,
     "--font-mono": vibe.typography.monoFont,

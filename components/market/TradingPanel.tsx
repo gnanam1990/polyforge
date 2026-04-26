@@ -219,7 +219,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           className="px-3 py-3 text-sm transition-colors"
           style={{
             background: yesSide ? "var(--yes)" : "transparent",
-            color: yesSide ? "var(--button-text)" : "var(--fg)",
+            color: yesSide ? "var(--yes-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
           }}
         >
@@ -234,7 +234,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           className="px-3 py-3 text-sm transition-colors"
           style={{
             background: !yesSide ? "var(--no)" : "transparent",
-            color: !yesSide ? "var(--button-text)" : "var(--fg)",
+            color: !yesSide ? "var(--no-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
           }}
         >
@@ -336,7 +336,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           {priceImpactTooHigh ? (
             <div
               className="mt-2 rounded-sm px-2 py-1.5 text-[11px]"
-              style={{ background: "var(--no)", color: "var(--bg)" }}
+              style={{ background: "var(--no)", color: "var(--no-text)" }}
             >
               Price impact exceeds slippage tolerance. Reduce amount or raise slippage.
             </div>
@@ -402,7 +402,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
       {activeError && (
         <div
           className="mt-3 rounded-[var(--radius)] px-3 py-2 text-xs"
-          style={{ background: "var(--no)", color: "var(--bg)" }}
+          style={{ background: "var(--no)", color: "var(--no-text)" }}
         >
           {errorMessage(activeError)}
         </div>
@@ -412,7 +412,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
       {buyTx.isSuccess && (
         <div
           className="mt-3 rounded-[var(--radius)] px-3 py-2 text-xs"
-          style={{ background: "var(--yes)", color: "var(--bg)" }}
+          style={{ background: "var(--yes)", color: "var(--yes-text)" }}
         >
           Bought {yesSide ? "YES" : "NO"} shares — reserves updated.
         </div>

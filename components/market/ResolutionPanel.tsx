@@ -169,10 +169,20 @@ function ProposingState({
 
   const busy = tx.isPending || tx.isConfirming;
 
-  const choices: { val: ResolveOutcome; label: string; color: string }[] = [
-    { val: 1, label: "YES", color: "var(--yes)" },
-    { val: 2, label: "NO", color: "var(--no)" },
-    { val: 3, label: "INVALID", color: "var(--muted)" },
+  const choices: {
+    val: ResolveOutcome;
+    label: string;
+    color: string;
+    textColor: string;
+  }[] = [
+    { val: 1, label: "YES", color: "var(--yes)", textColor: "var(--yes-text)" },
+    { val: 2, label: "NO", color: "var(--no)", textColor: "var(--no-text)" },
+    {
+      val: 3,
+      label: "INVALID",
+      color: "var(--muted)",
+      textColor: "var(--button-text)",
+    },
   ];
 
   let label = selected ? `Submit ${choices[selected - 1].label}` : "Select an outcome";
@@ -224,7 +234,7 @@ function ProposingState({
               style={{
                 border: `var(--border-width) solid ${isSelected ? c.color : "var(--border)"}`,
                 background: isSelected ? c.color : "transparent",
-                color: isSelected ? "var(--button-text)" : "var(--fg)",
+                color: isSelected ? c.textColor : "var(--fg)",
                 fontFamily: "var(--font-display)",
                 cursor: busy ? "not-allowed" : "pointer",
                 opacity: busy && !isSelected ? 0.5 : 1,
@@ -426,7 +436,7 @@ function ErrorBox({ message }: { message: string }) {
   return (
     <div
       className="mt-3 rounded-[var(--radius)] px-3 py-2 text-xs"
-      style={{ background: "var(--no)", color: "var(--bg)" }}
+      style={{ background: "var(--no)", color: "var(--no-text)" }}
     >
       {message}
     </div>

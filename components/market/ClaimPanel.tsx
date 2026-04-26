@@ -174,7 +174,7 @@ export function ClaimPanel({ market, refetchMarket, className }: Props) {
           {tx.error && (
             <div
               className="mt-3 rounded-[var(--radius)] px-3 py-2 text-xs"
-              style={{ background: "var(--no)", color: "var(--bg)" }}
+              style={{ background: "var(--no)", color: "var(--no-text)" }}
             >
               {errorMessage(tx.error)}
             </div>
@@ -183,7 +183,7 @@ export function ClaimPanel({ market, refetchMarket, className }: Props) {
           {tx.isSuccess && (
             <div
               className="mt-3 rounded-[var(--radius)] px-3 py-2 text-xs"
-              style={{ background: "var(--yes)", color: "var(--bg)" }}
+              style={{ background: "var(--yes)", color: "var(--yes-text)" }}
             >
               Claimed {formatUsdAmount(payout)} — shares burned.
             </div>

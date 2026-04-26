@@ -21,6 +21,8 @@ export interface Vibe {
     yes: string;
     no: string;
     buttonText: string;
+    yesText: string;
+    noText: string;
   };
   typography: {
     displayFont: string;
@@ -65,6 +67,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#00FFA3",
       no: "#FF2E7E",
       buttonText: "#FFFFFF",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: MONO_STACK,
@@ -96,6 +100,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#0052FF",
       no: "#111111",
       buttonText: "#FFFFFF",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: SATOSHI_STACK,
@@ -127,6 +133,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#FFD700",
       no: "#C1121F",
       buttonText: "#0A0B1F",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: FRAUNCES_STACK,
@@ -158,6 +166,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#7A9E7E",
       no: "#C97B63",
       buttonText: "#FFFFFF",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: FRAUNCES_STACK,
@@ -191,6 +201,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#FF6B35",
       no: "#4ECDC4",
       buttonText: "#FFFFFF",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: VT323_STACK,
@@ -222,6 +234,8 @@ export const VIBES: Record<VibeKey, Vibe> = {
       yes: "#FF0000",
       no: "#000000",
       buttonText: "#FFFFFF",
+      yesText: "#FFFFFF",
+      noText: "#FFFFFF",
     },
     typography: {
       displayFont: COURIER_STACK,
