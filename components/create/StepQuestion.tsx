@@ -10,6 +10,15 @@ import {
   validateQuestion,
 } from "@/lib/validation/create";
 import { cn } from "@/lib/utils";
+import {
+  BASE,
+  MONO,
+  NIGHT,
+  postcardCardStyle,
+  SANS,
+  SERIF,
+  SUN,
+} from "@/lib/onchain-summer-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -67,8 +76,30 @@ export function StepQuestion({
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.35, ease: EASE }}
       onSubmit={handleSubmit}
-      className="space-y-8"
+      className="space-y-7 p-6 sm:p-8"
+      style={postcardCardStyle}
     >
+      <div>
+        <div
+          className="text-[10px] uppercase tracking-[0.42em]"
+          style={{ fontFamily: MONO, color: BASE }}
+        >
+          ✦ step 01 · the question
+        </div>
+        <h2
+          className="mt-2 leading-tight"
+          style={{
+            fontFamily: SERIF,
+            fontStyle: "italic",
+            fontSize: "clamp(28px, 4vw, 40px)",
+            letterSpacing: "-0.025em",
+            color: NIGHT,
+          }}
+        >
+          What do you want to forge?
+        </h2>
+      </div>
+
       <Field
         label="Ask your question"
         error={qErr}
@@ -81,12 +112,15 @@ export function StepQuestion({
           onChange={(e) => onQuestion(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, q: true }))}
           placeholder="Will Base reach 100M daily transactions by July 2026?"
-          className={cn(
-            "min-h-32 w-full resize-y rounded-xl border bg-[#0A0C12] px-4 py-3 text-base text-white placeholder:text-[#4D5261] focus:outline-none",
-            qErr
-              ? "border-red-500/60 focus:border-red-500"
-              : "border-[#1E2330] focus:border-[#0052FF]/80",
-          )}
+          className="min-h-32 w-full resize-y rounded-xl px-4 py-3 text-base outline-none transition-colors"
+          style={{
+            background: "#FFFFFF",
+            color: NIGHT,
+            fontFamily: SANS,
+            border: qErr
+              ? "2px solid #E63B5C"
+              : `1.5px solid ${NIGHT}`,
+          }}
         />
       </Field>
 
@@ -100,20 +134,21 @@ export function StepQuestion({
           value={description}
           onChange={(e) => onDescription(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, d: true }))}
-          placeholder="Leave blank to have AI draft criteria from your question"
-          className={cn(
-            "min-h-24 w-full resize-y rounded-xl border bg-[#0A0C12] px-4 py-3 text-sm text-white placeholder:text-[#4D5261] focus:outline-none",
-            dErr
-              ? "border-red-500/60 focus:border-red-500"
-              : "border-[#1E2330] focus:border-[#0052FF]/80",
-          )}
+          placeholder="Leave blank — AI will draft criteria from your question."
+          className="min-h-24 w-full resize-y rounded-xl px-4 py-3 text-sm outline-none transition-colors"
+          style={{
+            background: "#FFFFFF",
+            color: NIGHT,
+            fontFamily: SANS,
+            border: dErr ? "2px solid #E63B5C" : `1.5px solid ${NIGHT}`,
+          }}
         />
       </Field>
 
       <Field
         label="Deadline"
         error={dlErr}
-        hint="Must be at least 24 hours in the future"
+        hint="Must be at least 24 hours in the future."
       >
         <input
           type="datetime-local"
@@ -121,27 +156,35 @@ export function StepQuestion({
           onChange={(e) => onDeadline(e.target.value)}
           onBlur={() => setTouched((t) => ({ ...t, dl: true }))}
           min={minDeadlineInputValue()}
-          className={cn(
-            "w-full rounded-xl border bg-[#0A0C12] px-4 py-3 text-base text-white focus:outline-none",
-            dlErr
-              ? "border-red-500/60 focus:border-red-500"
-              : "border-[#1E2330] focus:border-[#0052FF]/80",
-          )}
+          className="w-full rounded-xl px-4 py-3 text-base outline-none transition-colors"
+          style={{
+            background: "#FFFFFF",
+            color: NIGHT,
+            fontFamily: MONO,
+            border: dlErr ? "2px solid #E63B5C" : `1.5px solid ${NIGHT}`,
+          }}
         />
       </Field>
 
-      <div className="pt-2">
+      <div className="flex justify-end pt-2">
         <button
           type="submit"
           disabled={!isValid}
           className={cn(
-            "rounded-xl px-6 py-3.5 font-medium transition-all",
-            isValid
-              ? "glow-base bg-[#0052FF] text-white hover:-translate-y-0.5"
-              : "cursor-not-allowed border border-[#1E2330] bg-white/[0.03] text-[#4D5261]",
+            "rounded-full px-6 py-3 text-base font-semibold transition-transform",
+            isValid && "hover:scale-[1.02]",
           )}
+          style={{
+            background: isValid ? NIGHT : "rgba(10,11,31,0.1)",
+            color: isValid ? SUN : "rgba(10,11,31,0.4)",
+            cursor: isValid ? "pointer" : "not-allowed",
+            fontFamily: SANS,
+            boxShadow: isValid
+              ? "0 12px 28px -10px rgba(10,11,31,0.5)"
+              : undefined,
+          }}
         >
-          Continue to vibe
+          ✦ Pick a vibe →
         </button>
       </div>
     </motion.form>
@@ -166,15 +209,20 @@ function Field({
   return (
     <label className="block">
       <div className="mb-2 flex items-baseline justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A5ABBD]">
+        <span
+          className="text-[10px] uppercase tracking-[0.32em]"
+          style={{ fontFamily: MONO, color: NIGHT, opacity: 0.7 }}
+        >
           {label}
         </span>
         {counter && (
           <span
-            className={cn(
-              "font-mono text-[10px] tabular-nums",
-              counterInvalid ? "text-red-400" : "text-[#8A8FA0]",
-            )}
+            className="text-[10px] tabular-nums"
+            style={{
+              fontFamily: MONO,
+              color: counterInvalid ? "#E63B5C" : NIGHT,
+              opacity: counterInvalid ? 1 : 0.55,
+            }}
           >
             {counter}
           </span>
@@ -182,9 +230,19 @@ function Field({
       </div>
       {children}
       {error ? (
-        <p className="mt-1.5 text-xs text-red-400">{error}</p>
+        <p
+          className="mt-1.5 text-xs"
+          style={{ color: "#E63B5C", fontFamily: SANS }}
+        >
+          {error}
+        </p>
       ) : hint ? (
-        <p className="mt-1.5 text-xs text-[#8A8FA0]">{hint}</p>
+        <p
+          className="mt-1.5 text-xs"
+          style={{ color: NIGHT, opacity: 0.55, fontFamily: SANS }}
+        >
+          {hint}
+        </p>
       ) : null}
     </label>
   );

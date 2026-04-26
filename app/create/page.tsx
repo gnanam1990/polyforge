@@ -11,6 +11,7 @@ import { StepQuestion } from "@/components/create/StepQuestion";
 import { StepVibe } from "@/components/create/StepVibe";
 import { StepReview } from "@/components/create/StepReview";
 import { ConnectPrompt } from "@/components/create/ConnectPrompt";
+import { NIGHT, SANS, Sun, SummerFooter } from "@/lib/onchain-summer-theme";
 import type { VibeKey } from "@/lib/vibes";
 
 type Step = 1 | 2 | 3;
@@ -43,15 +44,20 @@ export default function CreatePage() {
   return (
     <>
       <Nav />
-      <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-6 pb-40 pt-20">
+      <main
+        className="relative flex-1 overflow-hidden"
+        style={{ color: NIGHT, fontFamily: SANS }}
+      >
+        <Sun />
+
+        <div className="relative z-10 mx-auto max-w-3xl px-6 pb-20 pt-16">
           <CreateHeader />
 
           {!isConnected ? (
             <ConnectPrompt />
           ) : (
             <>
-              <div className="mb-8">
+              <div className="mb-6">
                 <ChainBanner />
               </div>
               <CreateProgress step={step} />
@@ -96,6 +102,8 @@ export default function CreatePage() {
               </AnimatePresence>
             </>
           )}
+
+          <SummerFooter />
         </div>
       </main>
     </>

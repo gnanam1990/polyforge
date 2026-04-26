@@ -14,6 +14,15 @@ import { useCreateMarket } from "@/lib/contracts/useCreateMarket";
 import { VIBE_KEY_TO_INDEX } from "@/lib/contracts/factory";
 import type { SupportedChainId } from "@/lib/contracts/addresses";
 import { DeploySuccessModal } from "./DeploySuccessModal";
+import {
+  BASE,
+  MONO,
+  NIGHT,
+  postcardCardStyle,
+  SANS,
+  SERIF,
+  SUN,
+} from "@/lib/onchain-summer-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -24,7 +33,7 @@ const GEN_STEPS = [
 ] as const;
 
 const READINESS = [
-  { label: "Smart Contract", detail: "Audited CPMM template" },
+  { label: "Smart contract", detail: "Audited CPMM template" },
   { label: "Frontend", detail: "Vibe-matched design" },
   { label: "Resolution", detail: "UMA-compatible oracle" },
 ] as const;
@@ -49,8 +58,8 @@ const FALLBACK_TEMPLATE = (question: string): GenerateResponse => ({
   },
   metadata: {
     title: question.length > 60 ? `${question.slice(0, 57)}...` : question,
-    shortDescription: "A prediction market forged on PolyForge.",
-    shareText: "I forged a market on PolyForge. Trade it on Base:",
+    shortDescription: "A prediction market forged on Polyforge.",
+    shareText: "I forged a market on Polyforge. Trade it on Base:",
     frameYesButton: "YES",
     frameNoButton: "NO",
     outcomeBadges: ["YES", "NO"],
@@ -131,11 +140,7 @@ export function StepReview({
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question,
-          deadline: deadlineMs,
-          vibeKey,
-        }),
+        body: JSON.stringify({ question, deadline: deadlineMs, vibeKey }),
       });
 
       if (!res.ok) {
@@ -207,7 +212,7 @@ export function StepReview({
       : chainId === base.id
         ? "Deploy to Base"
         : chainId === baseSepolia.id
-          ? "Deploy to Base Sepolia"
+          ? "✦ Forge this market"
           : "Deploy";
 
   const deployBusy = create.isPending || create.isConfirming;
@@ -250,8 +255,29 @@ export function StepReview({
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.35, ease: EASE }}
-      className="space-y-8"
+      className="space-y-5"
     >
+      <div className="p-6 sm:p-8" style={postcardCardStyle}>
+        <div
+          className="text-[10px] uppercase tracking-[0.42em]"
+          style={{ fontFamily: MONO, color: BASE }}
+        >
+          ✦ step 03 · the forge
+        </div>
+        <h2
+          className="mt-2 leading-tight"
+          style={{
+            fontFamily: SERIF,
+            fontStyle: "italic",
+            fontSize: "clamp(28px, 4vw, 40px)",
+            letterSpacing: "-0.025em",
+            color: NIGHT,
+          }}
+        >
+          Ready to send it home?
+        </h2>
+      </div>
+
       <AnimatePresence mode="wait">
         {error.kind !== "none" ? (
           <motion.div
@@ -259,17 +285,27 @@ export function StepReview({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="rounded-2xl border border-red-500/30 bg-red-500/5 p-6"
+            className="p-6"
+            style={{
+              ...postcardCardStyle,
+              border: "2px solid #E63B5C",
+            }}
           >
             <div className="flex items-start gap-3">
-              <AlertTriangle size={18} className="mt-0.5 text-red-400" />
+              <AlertTriangle size={18} className="mt-0.5" color="#E63B5C" />
               <div className="flex-1">
-                <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-red-300">
+                <div
+                  className="text-[10px] uppercase tracking-[0.32em]"
+                  style={{ fontFamily: MONO, color: "#E63B5C" }}
+                >
                   {error.kind === "rate_limit"
                     ? "Rate limit reached"
                     : "Generation failed"}
                 </div>
-                <p className="mt-2 text-sm text-white">
+                <p
+                  className="mt-2 text-sm"
+                  style={{ color: NIGHT, fontFamily: SANS }}
+                >
                   {error.kind === "rate_limit"
                     ? `Try again in ${error.retryAfter}s.`
                     : error.message}
@@ -278,7 +314,12 @@ export function StepReview({
                   <button
                     type="button"
                     onClick={() => void generate()}
-                    className="rounded-lg border border-[#2A3142] bg-white/[0.04] px-4 py-2 text-sm text-white hover:bg-white/[0.08]"
+                    className="rounded-full px-4 py-2 text-sm font-semibold"
+                    style={{
+                      background: NIGHT,
+                      color: SUN,
+                      fontFamily: SANS,
+                    }}
                   >
                     Retry
                   </button>
@@ -286,7 +327,13 @@ export function StepReview({
                     <button
                       type="button"
                       onClick={useFallback}
-                      className="rounded-lg border border-[#2A3142] bg-white/[0.02] px-4 py-2 text-sm text-[#8A8FA0] hover:text-white"
+                      className="rounded-full px-4 py-2 text-sm font-semibold"
+                      style={{
+                        background: "transparent",
+                        color: NIGHT,
+                        border: `1.5px solid ${NIGHT}`,
+                        fontFamily: SANS,
+                      }}
                     >
                       Use template
                     </button>
@@ -301,41 +348,49 @@ export function StepReview({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="rounded-2xl border border-[#1E2330] bg-white/[0.02] p-8"
+            className="p-7"
+            style={postcardCardStyle}
           >
-            <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5F93FF]">
-              Generating your market…
+            <div
+              className="text-[10px] uppercase tracking-[0.42em]"
+              style={{ fontFamily: MONO, color: BASE }}
+            >
+              ✦ generating your market
             </div>
-            <ul className="mt-6 space-y-3">
+            <ul className="mt-5 space-y-3">
               {GEN_STEPS.map((label, i) => {
                 const active = genStage >= i + 1;
                 return (
                   <motion.li
                     key={label}
                     initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: active ? 1 : 0.3, x: 0 }}
+                    animate={{ opacity: active ? 1 : 0.35, x: 0 }}
                     transition={{ duration: 0.3 }}
                     className="flex items-center gap-3"
                   >
                     <span
-                      className={cn(
-                        "grid h-6 w-6 place-items-center rounded-full border",
-                        active
-                          ? "border-[#0052FF] bg-[#0052FF]/20 text-[#5F93FF]"
-                          : "border-[#1E2330] text-[#4D5261]",
-                      )}
+                      className="grid h-7 w-7 place-items-center rounded-full"
+                      style={{
+                        background: active ? NIGHT : "rgba(10,11,31,0.08)",
+                        color: active ? SUN : NIGHT,
+                        border: active
+                          ? "none"
+                          : "1.5px solid rgba(10,11,31,0.2)",
+                      }}
                     >
                       {active ? (
-                        <Check size={12} strokeWidth={3} />
+                        <Check size={13} strokeWidth={3} />
                       ) : (
-                        <Loader2 size={12} className="animate-spin" />
+                        <Loader2 size={13} className="animate-spin" />
                       )}
                     </span>
                     <span
-                      className={cn(
-                        "text-sm",
-                        active ? "text-white" : "text-[#8A8FA0]",
-                      )}
+                      className="text-sm"
+                      style={{
+                        color: NIGHT,
+                        fontFamily: SANS,
+                        fontWeight: active ? 600 : 400,
+                      }}
                     >
                       {label}
                     </span>
@@ -350,20 +405,34 @@ export function StepReview({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: EASE }}
-            className="space-y-6"
+            className="space-y-5"
           >
             {showWarnings && (
-              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+              <div
+                className="p-5"
+                style={{
+                  ...postcardCardStyle,
+                  background: "#FFF5D6",
+                  border: `2px solid ${SUN}`,
+                }}
+              >
                 <div className="flex items-start gap-3">
                   <AlertTriangle
                     size={16}
-                    className="mt-0.5 text-amber-400"
+                    className="mt-0.5"
+                    color="#7A5300"
                   />
-                  <div className="flex-1 text-sm text-amber-100">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-amber-300">
-                      Review before deploying
+                  <div className="flex-1">
+                    <div
+                      className="text-[10px] uppercase tracking-[0.32em]"
+                      style={{ fontFamily: MONO, color: "#7A5300" }}
+                    >
+                      ✦ review before deploying
                     </div>
-                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                    <ul
+                      className="mt-2 list-disc space-y-1 pl-5 text-sm"
+                      style={{ color: NIGHT, fontFamily: SANS }}
+                    >
                       {generated.warnings.map((w) => (
                         <li key={w}>{w}</li>
                       ))}
@@ -384,7 +453,14 @@ export function StepReview({
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#1E2330] bg-white/[0.02] p-4">
+            {/* Vibe preview — keeps its own dark vibe theming inside the white postcard */}
+            <div className="p-4" style={postcardCardStyle}>
+              <div
+                className="mb-3 text-[10px] uppercase tracking-[0.42em]"
+                style={{ fontFamily: MONO, color: BASE }}
+              >
+                ✦ preview · {vibe.name.toLowerCase()}
+              </div>
               <VibeProvider vibe={vibe}>
                 <MarketCard
                   vibe={vibe}
@@ -397,24 +473,40 @@ export function StepReview({
               </VibeProvider>
             </div>
 
-            <div className="rounded-2xl border border-[#1E2330] bg-white/[0.02] p-6">
-              <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#8A8FA0]">
-                Resolves
+            <div className="p-6" style={postcardCardStyle}>
+              <div
+                className="text-[10px] uppercase tracking-[0.42em]"
+                style={{ fontFamily: MONO, color: NIGHT, opacity: 0.55 }}
+              >
+                ✦ resolves
               </div>
-              <p className="mt-2 text-sm text-white">
-                {deadlineFull} · {generated.resolution.resolutionCriteria}
+              <p
+                className="mt-2 text-sm leading-relaxed"
+                style={{ color: NIGHT, fontFamily: SANS }}
+              >
+                <span style={{ fontWeight: 600 }}>{deadlineFull}</span> ·{" "}
+                {generated.resolution.resolutionCriteria}
               </p>
 
               {generated.parsed.suggestedSources.length > 0 && (
                 <div className="mt-4">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5F93FF]">
-                    Sources
+                  <div
+                    className="text-[10px] uppercase tracking-[0.32em]"
+                    style={{ fontFamily: MONO, color: BASE }}
+                  >
+                    sources
                   </div>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {generated.parsed.suggestedSources.map((src) => (
                       <span
                         key={src}
-                        className="rounded-full border border-[#2A3142] bg-white/[0.03] px-3 py-1 text-xs text-[#C4C9D6]"
+                        className="rounded-full px-3 py-1 text-xs"
+                        style={{
+                          background: "rgba(10,11,31,0.05)",
+                          color: NIGHT,
+                          fontFamily: MONO,
+                          border: "1px solid rgba(10,11,31,0.1)",
+                        }}
                       >
                         {src}
                       </span>
@@ -428,7 +520,12 @@ export function StepReview({
                   <button
                     type="button"
                     onClick={() => setShowEdgeCases((s) => !s)}
-                    className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8A8FA0] hover:text-white"
+                    className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.32em]"
+                    style={{
+                      fontFamily: MONO,
+                      color: NIGHT,
+                      opacity: 0.65,
+                    }}
                   >
                     <ChevronDown
                       size={12}
@@ -445,7 +542,12 @@ export function StepReview({
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="mt-2 list-disc space-y-1 overflow-hidden pl-5 text-xs text-[#8A8FA0]"
+                        className="mt-2 list-disc space-y-1 overflow-hidden pl-5 text-xs"
+                        style={{
+                          color: NIGHT,
+                          opacity: 0.7,
+                          fontFamily: SANS,
+                        }}
                       >
                         {generated.parsed.edgeCases.map((e) => (
                           <li key={e}>{e}</li>
@@ -457,11 +559,20 @@ export function StepReview({
               )}
 
               {generated.metadata.shortDescription && (
-                <div className="mt-4 border-t border-[#1E2330] pt-4">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#5F93FF]">
-                    Copy
+                <div
+                  className="mt-4 border-t pt-4"
+                  style={{ borderColor: "rgba(10,11,31,0.1)" }}
+                >
+                  <div
+                    className="text-[10px] uppercase tracking-[0.32em]"
+                    style={{ fontFamily: MONO, color: BASE }}
+                  >
+                    copy
                   </div>
-                  <p className="mt-2 text-sm text-white/80">
+                  <p
+                    className="mt-2 text-sm"
+                    style={{ color: NIGHT, opacity: 0.8, fontFamily: SANS }}
+                  >
                     {generated.metadata.shortDescription}
                   </p>
                 </div>
@@ -472,17 +583,35 @@ export function StepReview({
               {READINESS.map((r) => (
                 <li
                   key={r.label}
-                  className="flex items-center justify-between rounded-lg border border-[#1E2330] bg-white/[0.02] px-4 py-3"
+                  className="flex items-center justify-between rounded-2xl px-4 py-3"
+                  style={{
+                    ...postcardCardStyle,
+                    boxShadow: "0 8px 18px rgba(10,11,31,0.1)",
+                  }}
                 >
                   <div className="flex items-center gap-3">
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-green-500/20 text-green-400">
+                    <span
+                      className="grid h-6 w-6 place-items-center rounded-full"
+                      style={{
+                        background: "rgba(34, 213, 138, 0.18)",
+                        color: "#0A8A4E",
+                      }}
+                    >
                       <Check size={12} strokeWidth={3} />
                     </span>
-                    <span className="text-sm font-medium text-white">
+                    <span
+                      className="text-sm font-semibold"
+                      style={{ color: NIGHT, fontFamily: SANS }}
+                    >
                       {r.label}
                     </span>
                   </div>
-                  <span className="text-xs text-[#8A8FA0]">{r.detail}</span>
+                  <span
+                    className="text-xs"
+                    style={{ color: NIGHT, opacity: 0.6, fontFamily: SANS }}
+                  >
+                    {r.detail}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -491,21 +620,40 @@ export function StepReview({
       </AnimatePresence>
 
       {deployErrorMsg && (
-        <div className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4">
+        <div
+          className="p-5"
+          style={{
+            ...postcardCardStyle,
+            border: "2px solid #E63B5C",
+          }}
+        >
           <div className="flex items-start gap-3">
-            <AlertTriangle size={16} className="mt-0.5 text-red-400" />
+            <AlertTriangle size={16} className="mt-0.5" color="#E63B5C" />
             <div className="flex-1">
-              <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-red-300">
-                Deploy failed
+              <div
+                className="text-[10px] uppercase tracking-[0.32em]"
+                style={{ fontFamily: MONO, color: "#E63B5C" }}
+              >
+                ✦ deploy failed
               </div>
-              <p className="mt-2 text-sm text-white">{deployErrorMsg}</p>
+              <p
+                className="mt-2 text-sm"
+                style={{ color: NIGHT, fontFamily: SANS }}
+              >
+                {deployErrorMsg}
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   create.reset();
                   handleDeploy();
                 }}
-                className="mt-3 rounded-lg border border-[#2A3142] bg-white/[0.04] px-4 py-2 text-sm text-white hover:bg-white/[0.08]"
+                className="mt-3 rounded-full px-4 py-2 text-sm font-semibold"
+                style={{
+                  background: NIGHT,
+                  color: SUN,
+                  fontFamily: SANS,
+                }}
               >
                 Try again
               </button>
@@ -520,7 +668,8 @@ export function StepReview({
             href={txExplorerUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-xs text-[#5F93FF] hover:underline"
+            className="text-xs underline"
+            style={{ color: BASE, fontFamily: MONO }}
           >
             View transaction →
           </a>
@@ -532,21 +681,31 @@ export function StepReview({
           type="button"
           onClick={onBack}
           disabled={deployBusy}
-          className="rounded-xl border border-[#2A3142] bg-white/[0.03] px-6 py-3 font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.06] disabled:opacity-50"
+          className="rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+          style={{
+            background: "transparent",
+            color: NIGHT,
+            border: `1.5px solid ${NIGHT}`,
+            fontFamily: SANS,
+          }}
         >
-          Back
+          ← Back
         </button>
         <button
           type="button"
           onClick={handleDeploy}
           disabled={disableDeploy}
           title={disabledReason ?? undefined}
-          className={cn(
-            "flex items-center gap-2 rounded-xl px-6 py-3 font-medium transition-all",
-            disableDeploy
-              ? "cursor-not-allowed border border-[#1E2330] bg-white/[0.03] text-[#4D5261]"
-              : "glow-base bg-[#0052FF] text-white hover:-translate-y-0.5",
-          )}
+          className="flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-transform"
+          style={{
+            background: disableDeploy ? "rgba(10,11,31,0.1)" : NIGHT,
+            color: disableDeploy ? "rgba(10,11,31,0.4)" : SUN,
+            cursor: disableDeploy ? "not-allowed" : "pointer",
+            fontFamily: SANS,
+            boxShadow: disableDeploy
+              ? undefined
+              : "0 12px 28px -10px rgba(10,11,31,0.5)",
+          }}
         >
           {deployBusy && <Loader2 size={16} className="animate-spin" />}
           {deployLabel}

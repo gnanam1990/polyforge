@@ -4,6 +4,16 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Copy, ExternalLink } from "lucide-react";
 import { useRouter } from "next/navigation";
+import {
+  BASE,
+  MONO,
+  NIGHT,
+  PINK,
+  postcardCardStyle,
+  SANS,
+  SERIF,
+  SUN,
+} from "@/lib/onchain-summer-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -14,6 +24,8 @@ interface Props {
   txHash: `0x${string}`;
   onForgeAnother: () => void;
 }
+
+const CONFETTI_COLORS = [BASE, SUN, PINK, NIGHT, "#22D58A"];
 
 export function DeploySuccessModal({
   open,
@@ -46,7 +58,7 @@ export function DeploySuccessModal({
     typeof window !== "undefined"
       ? `${window.location.origin}/market/${address}`
       : `/market/${address}`;
-  const castText = `I just deployed a prediction market on Base 🔮\n\n${question}`;
+  const castText = `I just deployed a prediction market on Base ☀️\n\n${question}`;
   const warpcastUrl = `https://warpcast.com/~/compose?text=${encodeURIComponent(
     castText,
   )}&embeds[]=${encodeURIComponent(marketUrl)}`;
@@ -59,103 +71,214 @@ export function DeploySuccessModal({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          style={{
+            background: "rgba(10,11,31,0.55)",
+            backdropFilter: "blur(8px)",
+          }}
         >
+          {/* confetti */}
+          <Confetti />
+
           <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.98 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-[#1E2330] bg-[#07080D]"
+            initial={{ opacity: 0, y: 24, scale: 0.96, rotate: -2 }}
+            animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="relative w-full max-w-xl overflow-hidden p-7 sm:p-9"
+            style={{
+              ...postcardCardStyle,
+              borderRadius: 20,
+            }}
           >
-            <div className="h-1 bg-[#0052FF]" />
+            <div
+              className="text-[10px] uppercase tracking-[0.42em]"
+              style={{ fontFamily: MONO, color: BASE }}
+            >
+              ✦ postcard sent
+            </div>
 
-            <div className="p-8">
-              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#5F93FF]">
-                /// DEPLOYED
-              </div>
+            <h2
+              className="mt-3 leading-[0.85]"
+              style={{
+                fontFamily: SANS,
+                fontWeight: 900,
+                fontSize: "clamp(48px, 9vw, 96px)",
+                letterSpacing: "-0.04em",
+                color: NIGHT,
+              }}
+            >
+              <span
+                style={{
+                  color: SUN,
+                  WebkitTextStroke: `2px ${NIGHT}`,
+                }}
+              >
+                DEPLOYED
+              </span>
+              <span style={{ color: PINK }}>!</span>
+            </h2>
 
-              <div className="mt-6 flex items-center gap-4">
-                <motion.span
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{
-                    duration: 0.5,
-                    ease: [0.34, 1.56, 0.64, 1],
-                    delay: 0.15,
+            <p
+              className="mt-5 line-clamp-2 text-base leading-snug"
+              style={{
+                fontFamily: SERIF,
+                fontStyle: "italic",
+                color: NIGHT,
+              }}
+            >
+              “{question}”
+            </p>
+
+            <div className="mt-6 space-y-2">
+              <div
+                className="flex items-center justify-between rounded-2xl px-4 py-3"
+                style={{
+                  background: "rgba(10,11,31,0.04)",
+                  border: "1px solid rgba(10,11,31,0.08)",
+                }}
+              >
+                <span
+                  className="tabular-nums"
+                  style={{
+                    fontFamily: MONO,
+                    fontSize: 13,
+                    color: NIGHT,
                   }}
-                  className="grid h-12 w-12 place-items-center rounded-full bg-green-500/15 text-green-400"
                 >
-                  <Check size={22} strokeWidth={3} />
-                </motion.span>
-                <h2 className="font-display text-2xl text-white">
-                  Market live on Base Sepolia.
-                </h2>
-              </div>
-
-              <p className="mt-5 truncate text-sm text-[#C4C9D6]">{question}</p>
-
-              <div className="mt-6 space-y-2">
-                <div className="flex items-center justify-between rounded-xl border border-[#1E2330] bg-white/[0.02] px-4 py-3">
-                  <span className="font-mono text-xs tabular-nums text-white">
-                    {shortAddress}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={copyAddress}
-                    className="flex items-center gap-1.5 rounded-md px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-[#8A8FA0] transition-colors hover:bg-white/5 hover:text-white"
-                  >
-                    {copied ? (
-                      <>
-                        <Check size={12} /> copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy size={12} /> copy
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <a
-                  href={txUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[#1E2330] bg-white/[0.02] px-4 py-3 text-sm text-[#C4C9D6] transition-colors hover:border-[#2A3142] hover:text-white"
-                >
-                  <span>View transaction on Basescan</span>
-                  <ExternalLink size={14} />
-                </a>
-              </div>
-
-              <div className="mt-6 space-y-2">
+                  {shortAddress}
+                </span>
                 <button
                   type="button"
-                  onClick={() => router.push(`/market/${address}`)}
-                  className="glow-base w-full rounded-xl bg-[#0052FF] px-5 py-3 font-medium text-white transition-all hover:-translate-y-0.5"
+                  onClick={copyAddress}
+                  className="flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] uppercase tracking-[0.18em]"
+                  style={{
+                    background: copied ? "#22D58A" : NIGHT,
+                    color: copied ? NIGHT : SUN,
+                    fontFamily: MONO,
+                    fontWeight: 700,
+                    transition: "background 200ms ease",
+                  }}
                 >
-                  View market
-                </button>
-                <a
-                  href={warpcastUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="block w-full rounded-xl border border-[#2A3142] bg-white/[0.03] px-5 py-3 text-center font-medium text-white/90 transition-colors hover:border-white/30 hover:bg-white/[0.06]"
-                >
-                  Share on Farcaster
-                </a>
-                <button
-                  type="button"
-                  onClick={onForgeAnother}
-                  className="w-full rounded-xl px-5 py-3 text-sm text-[#8A8FA0] transition-colors hover:text-white"
-                >
-                  Forge another
+                  {copied ? (
+                    <>
+                      <Check size={12} strokeWidth={3} /> copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} /> copy
+                    </>
+                  )}
                 </button>
               </div>
+
+              <a
+                href={txUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between rounded-2xl px-4 py-3 text-sm transition-colors"
+                style={{
+                  background: "rgba(10,11,31,0.04)",
+                  color: NIGHT,
+                  fontFamily: SANS,
+                  border: "1px solid rgba(10,11,31,0.08)",
+                }}
+              >
+                <span>View transaction on Basescan</span>
+                <ExternalLink size={14} />
+              </a>
+            </div>
+
+            <div className="mt-6 space-y-2">
+              <button
+                type="button"
+                onClick={() => router.push(`/market/${address}`)}
+                className="w-full rounded-full px-5 py-3 text-base font-semibold transition-transform hover:scale-[1.01]"
+                style={{
+                  background: NIGHT,
+                  color: SUN,
+                  fontFamily: SANS,
+                  boxShadow:
+                    "0 12px 28px -10px rgba(10,11,31,0.5), inset 0 1px 0 rgba(255,255,255,0.08)",
+                }}
+              >
+                ✦ View market →
+              </button>
+              <a
+                href={warpcastUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="block w-full rounded-full px-5 py-3 text-center text-base font-semibold transition-colors"
+                style={{
+                  background: PINK,
+                  color: "#FFFFFF",
+                  fontFamily: SANS,
+                  boxShadow:
+                    "0 12px 28px -10px rgba(255,107,214,0.55), inset 0 1px 0 rgba(255,255,255,0.18)",
+                }}
+              >
+                Share on Farcaster
+              </a>
+              <button
+                type="button"
+                onClick={onForgeAnother}
+                className="w-full rounded-full px-5 py-3 text-sm transition-colors"
+                style={{
+                  background: "transparent",
+                  color: NIGHT,
+                  fontFamily: SANS,
+                  opacity: 0.7,
+                }}
+              >
+                Forge another
+              </button>
             </div>
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+function Confetti() {
+  // Static decorative confetti — 24 tilted rectangles fanning out from top.
+  // Pure CSS, no external deps.
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {Array.from({ length: 24 }).map((_, i) => {
+        const left = (i * 47) % 100;
+        const delay = (i * 0.13) % 1.4;
+        const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
+        const size = 6 + (i % 4) * 2;
+        const rotate = (i * 37) % 360;
+        return (
+          <span
+            key={i}
+            className="absolute"
+            style={{
+              left: `${left}%`,
+              top: -16,
+              width: size,
+              height: size * 1.5,
+              background: color,
+              borderRadius: 1,
+              transform: `rotate(${rotate}deg)`,
+              animation: `pf-fall 2.2s cubic-bezier(0.4, 0, 0.6, 1) ${delay}s forwards`,
+              opacity: 0,
+            }}
+          />
+        );
+      })}
+      <style>{`
+        @keyframes pf-fall {
+          0% { transform: translateY(0) rotate(0); opacity: 0; }
+          10% { opacity: 1; }
+          100% { transform: translateY(110vh) rotate(720deg); opacity: 0.4; }
+        }
+      `}</style>
+    </div>
   );
 }
