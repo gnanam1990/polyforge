@@ -7,6 +7,17 @@ import {
   formatDeadlineDate,
   formatUsdc,
 } from "@/lib/market-format";
+import {
+  BASE,
+  BigChip,
+  MONO,
+  NIGHT,
+  PINK,
+  SANS,
+  SERIF,
+  SUN,
+} from "@/lib/onchain-summer-theme";
+import { VIBE_ACCENTS } from "@/lib/dashboard-adapters";
 
 interface Props {
   market: Market;
@@ -20,137 +31,161 @@ const STATUS_LABEL: Record<Market["status"], string> = {
   cancelled: "CANCELLED",
 };
 
-const STATUS_DOT: Record<Market["status"], string> = {
-  active: "bg-green-400",
-  resolving: "bg-amber-400",
-  resolved: "bg-[var(--accent)]",
-  cancelled: "bg-red-400",
+const STATUS_COLOR: Record<Market["status"], string> = {
+  active: "#22D58A",
+  resolving: SUN,
+  resolved: BASE,
+  cancelled: "#E63B5C",
 };
+
+function vibeGradient(vibeKey: Market["vibeKey"]): string {
+  switch (vibeKey) {
+    case "cyberpunk":
+      return "linear-gradient(135deg, #00FF94 0%, #003D26 100%)";
+    case "minimal":
+      return "linear-gradient(135deg, #DDDDDD 0%, #4A4A4A 100%)";
+    case "degen":
+      return "linear-gradient(135deg, #FFCC00 0%, #FF6B00 100%)";
+    case "zen":
+      return "linear-gradient(135deg, #BDE3CB 0%, #5C8B72 100%)";
+    case "retro":
+      return "linear-gradient(135deg, #FF8800 0%, #00BBAA 100%)";
+    case "brutalist":
+      return "linear-gradient(135deg, #FF3355 0%, #1A0008 100%)";
+  }
+}
 
 export function MarketHero({ market, derived }: Props) {
   const vibe = VIBES[market.vibeKey];
+  const vibeAccent = VIBE_ACCENTS[market.vibeKey];
 
   return (
-    <section
-      className="relative overflow-hidden border-b"
-      style={{
-        background: "var(--bg)",
-        color: "var(--fg)",
-        borderColor: "var(--border)",
-      }}
-    >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-40"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)",
-          backgroundSize: "24px 24px",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[60%] -translate-x-1/2 rounded-full blur-3xl opacity-25"
-        style={{ background: "var(--accent)" }}
-      />
-
-      <div className="relative mx-auto max-w-6xl px-6 pb-14 pt-20">
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium tracking-wider"
-            style={{
-              borderColor: "var(--border)",
-              background: "var(--bg-elev)",
-              fontFamily: "var(--font-mono)",
-            }}
-          >
-            <span
-              className="inline-block h-1.5 w-1.5 rounded-full"
-              style={{ background: "var(--accent)" }}
-            />
-            {vibe.name.toUpperCase()}
-          </span>
-
-          <span
-            className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs tracking-wider"
-            style={{
-              borderColor: "var(--border)",
-              fontFamily: "var(--font-mono)",
-            }}
-          >
-            <span
-              className={`inline-block h-1.5 w-1.5 rounded-full ${STATUS_DOT[market.status]}`}
-            />
-            {STATUS_LABEL[market.status]}
-          </span>
-
-          {derived.isZeroLiquidity && (
-            <span
-              className="inline-flex items-center rounded-full border px-3 py-1 text-xs tracking-wider opacity-70"
-              style={{
-                borderColor: "var(--border)",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
-              NO LIQUIDITY YET
-            </span>
-          )}
-        </div>
-
-        <h1
-          className="mt-8 text-balance text-4xl leading-[1.08] sm:text-5xl md:text-6xl"
+    <section className="relative px-6 pt-12">
+      <div className="mx-auto max-w-5xl">
+        {/* Polaroid-style hero */}
+        <div
+          className="relative mx-auto rounded-md p-3 sm:p-4"
           style={{
-            fontFamily: "var(--font-display)",
-            color: "var(--fg)",
+            background: "#FFFFFF",
+            boxShadow: "0 32px 80px rgba(10,11,31,0.28)",
+            transform: "rotate(-1.4deg)",
+            color: NIGHT,
           }}
         >
-          {market.question}
-        </h1>
+          {/* "photo" — vibe gradient with question on top */}
+          <div
+            className="relative flex flex-col justify-between overflow-hidden rounded-sm p-7 sm:p-12"
+            style={{
+              background: vibeGradient(market.vibeKey),
+              minHeight: "clamp(280px, 40vw, 420px)",
+              color: "#FFFFFF",
+            }}
+          >
+            {/* Top strip: vibe badge + status */}
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                className="rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.32em]"
+                style={{
+                  background: "rgba(0,0,0,0.4)",
+                  color: vibeAccent.fg,
+                  fontFamily: MONO,
+                  textShadow: "0 1px 2px rgba(0,0,0,0.4)",
+                  border: `1px solid ${vibeAccent.fg}88`,
+                }}
+              >
+                ▌ {vibeAccent.label}
+              </span>
+              <span
+                className="flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em]"
+                style={{
+                  background: "rgba(0,0,0,0.4)",
+                  color: "#FFFFFF",
+                  fontFamily: MONO,
+                  border: "1px solid rgba(255,255,255,0.25)",
+                }}
+              >
+                <span
+                  className="inline-block h-1.5 w-1.5 rounded-full"
+                  style={{
+                    background: STATUS_COLOR[market.status],
+                    boxShadow: `0 0 8px ${STATUS_COLOR[market.status]}`,
+                  }}
+                />
+                {STATUS_LABEL[market.status]}
+              </span>
+              {derived.isZeroLiquidity && (
+                <span
+                  className="rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em]"
+                  style={{
+                    background: "rgba(0,0,0,0.4)",
+                    color: "#FFFFFF",
+                    fontFamily: MONO,
+                    border: "1px solid rgba(255,255,255,0.25)",
+                    opacity: 0.8,
+                  }}
+                >
+                  no liquidity yet
+                </span>
+              )}
+            </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatTile
-            label="Volume"
+            {/* The question — big, white, Satoshi 900 */}
+            <h1
+              className="text-balance"
+              style={{
+                fontFamily: SANS,
+                fontWeight: 900,
+                fontSize: "clamp(32px, 5.5vw, 72px)",
+                lineHeight: 1,
+                letterSpacing: "-0.035em",
+                color: "#FFFFFF",
+                textShadow: "0 4px 24px rgba(0,0,0,0.35)",
+              }}
+            >
+              {market.question}
+            </h1>
+          </div>
+
+          {/* polaroid caption */}
+          <div
+            className="mt-3 flex items-center justify-between px-1 pb-1"
+            style={{ fontFamily: MONO, fontSize: 11, color: NIGHT }}
+          >
+            <span style={{ opacity: 0.55, letterSpacing: "0.32em", textTransform: "uppercase" }}>
+              {vibe.name} · base sepolia
+            </span>
+            <span style={{ opacity: 0.55, letterSpacing: "0.32em", textTransform: "uppercase" }}>
+              ↳ {market.address.slice(0, 6)}…{market.address.slice(-4)}
+            </span>
+          </div>
+        </div>
+
+        {/* Stats strip — 3 BigChips, matching dashboard */}
+        <div className="mt-10 grid gap-4 sm:grid-cols-3">
+          <BigChip
+            color={NIGHT}
+            label="VOLUME"
             value={formatUsdc(market.totalVolume)}
+            fg={SUN}
           />
-          <StatTile
-            label="Trades"
+          <BigChip
+            color={BASE}
+            label="TRADES"
             value={market.totalTrades.toLocaleString()}
+            fg="#FFFFFF"
           />
-          <StatTile
-            label={derived.isExpired ? "Deadline" : "Resolves in"}
+          <BigChip
+            color={PINK}
+            label={derived.isExpired ? "DEADLINE" : "RESOLVES IN"}
             value={
               derived.isExpired
                 ? formatDeadlineDate(market.deadline)
                 : formatCountdown(derived.timeUntilDeadlineSeconds)
             }
+            fg="#FFFFFF"
           />
         </div>
       </div>
     </section>
-  );
-}
-
-function StatTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div
-      className="rounded-[var(--radius)] border px-5 py-4"
-      style={{
-        borderColor: "var(--border)",
-        background: "var(--bg-elev)",
-      }}
-    >
-      <div
-        className="text-[10px] uppercase tracking-[0.22em] opacity-60"
-        style={{ fontFamily: "var(--font-mono)" }}
-      >
-        {label}
-      </div>
-      <div
-        className="mt-2 text-2xl tabular-nums"
-        style={{ fontFamily: "var(--font-display)", color: "var(--fg)" }}
-      >
-        {value}
-      </div>
-    </div>
   );
 }

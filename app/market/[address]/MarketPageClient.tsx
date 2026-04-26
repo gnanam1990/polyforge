@@ -1,6 +1,7 @@
 "use client";
 
 import { isAddress } from "viem";
+import type { CSSProperties } from "react";
 import { useMarket, marketDerived } from "@/lib/contracts/useMarket";
 import { VibeProvider } from "@/components/VibeProvider";
 import { VIBES } from "@/lib/vibes";
@@ -12,13 +13,37 @@ import { MarketActivity } from "@/components/market/MarketActivity";
 import { MarketSidebar } from "@/components/market/MarketSidebar";
 import { MarketSkeleton } from "@/components/market/MarketSkeleton";
 import { MarketNotFound } from "@/components/market/MarketNotFound";
+import {
+  MONO,
+  NIGHT,
+  postcardCardStyle,
+  SANS,
+  SERIF,
+  SummerFooter,
+  Sun,
+} from "@/lib/onchain-summer-theme";
 
 interface Props {
   address: string;
 }
 
+// Same panel-override block as MarketSidebar — flatten the vibe surface
+// tokens to white/NIGHT so the chart renders as a white postcard while
+// keeping --accent / --yes / --no for vibe color expression.
+const CHART_OVERRIDES = {
+  "--bg": "#FFFFFF",
+  "--bg-elev": "#FFFFFF",
+  "--fg": NIGHT,
+  "--muted": "rgba(10,11,31,0.6)",
+  "--border": "rgba(10,11,31,0.12)",
+  "--font-body": SANS,
+  "--font-mono": MONO,
+  "--font-display": SERIF,
+} as CSSProperties;
+
 export function MarketPageClient({ address }: Props) {
-  const validAddress = address && isAddress(address) ? (address as `0x${string}`) : undefined;
+  const validAddress =
+    address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const { market, isLoading, isError, refetch } = useMarket(validAddress);
 
   if (!validAddress) return <MarketNotFound address={address} />;
@@ -30,14 +55,29 @@ export function MarketPageClient({ address }: Props) {
 
   return (
     <VibeProvider vibe={vibe}>
-      <div style={{ background: "var(--bg)", color: "var(--fg)" }}>
-        <Nav />
-        <main className="min-h-screen">
+      <Nav />
+      <main
+        className="relative flex-1 overflow-hidden"
+        style={{ color: NIGHT, fontFamily: SANS }}
+      >
+        <Sun />
+
+        <div className="relative z-10 mx-auto max-w-6xl pb-20">
           <MarketHero market={market} derived={derived} />
-          <div className="mx-auto grid max-w-6xl gap-8 px-6 pb-24 pt-8 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
+
+          <div className="mx-auto mt-12 grid gap-8 px-6 lg:grid-cols-3">
+            <div className="space-y-5 lg:col-span-2">
               <MarketResolution market={market} />
-              <MarketPriceChart market={market} />
+              <div
+                style={{
+                  ...postcardCardStyle,
+                  ...CHART_OVERRIDES,
+                  padding: 0,
+                  overflow: "hidden",
+                }}
+              >
+                <MarketPriceChart market={market} />
+              </div>
               <MarketActivity market={market} />
             </div>
             <div className="lg:col-span-1">
@@ -48,8 +88,12 @@ export function MarketPageClient({ address }: Props) {
               />
             </div>
           </div>
-        </main>
-      </div>
+
+          <div className="mx-auto max-w-6xl px-6">
+            <SummerFooter address={market.address.slice(0, 6) + "…" + market.address.slice(-4)} />
+          </div>
+        </div>
+      </main>
     </VibeProvider>
   );
 }
