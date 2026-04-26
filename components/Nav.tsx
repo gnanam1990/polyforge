@@ -160,6 +160,7 @@ function SummerConnectButton() {
                       background: BASE,
                       color: "#FFFFFF",
                       fontFamily: SANS,
+                      minHeight: 44,
                       boxShadow:
                         "0 8px 20px -6px rgba(0,82,255,0.45), inset 0 1px 0 rgba(255,255,255,0.18)",
                     }}
@@ -178,6 +179,7 @@ function SummerConnectButton() {
                       background: "#E63B5C",
                       color: "#FFFFFF",
                       fontFamily: SANS,
+                      minHeight: 44,
                     }}
                   >
                     Wrong network
@@ -214,6 +216,7 @@ function SummerConnectButton() {
                       background: BASE,
                       color: "#FFFFFF",
                       fontFamily: SANS,
+                      minHeight: 44,
                       boxShadow:
                         "0 8px 20px -6px rgba(0,82,255,0.45), inset 0 1px 0 rgba(255,255,255,0.18)",
                     }}

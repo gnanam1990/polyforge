@@ -110,7 +110,7 @@ export default function Home() {
           </section>
 
           {/* From-the-road stats */}
-          <section className="mt-14 grid gap-4 sm:grid-cols-4">
+          <section className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <BigChip
               color={NIGHT}
               label="MARKETS FORGED"
@@ -172,7 +172,7 @@ export default function Home() {
               title="how it works"
               subtitle="three steps · three minutes"
             />
-            <div className="mt-8 grid gap-6 sm:grid-cols-3">
+            <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <Step
                 n="01"
                 title="Type"

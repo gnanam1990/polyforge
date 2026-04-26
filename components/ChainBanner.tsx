@@ -56,6 +56,7 @@ export function ChainBanner() {
             background: NIGHT,
             color: "#FFFFFF",
             fontFamily: "Satoshi, system-ui, sans-serif",
+            minHeight: 44,
           }}
         >
           Switch to Base Sepolia →

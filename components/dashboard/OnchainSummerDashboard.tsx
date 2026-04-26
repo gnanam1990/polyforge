@@ -119,7 +119,7 @@ export function OnchainSummerDashboard({
         </header>
 
         {/* Hero numbers — beach signage */}
-        <section className="mt-12 grid gap-4 sm:grid-cols-4">
+        <section className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <BigChip
             color={NIGHT}
             label="MARKETS"
@@ -360,7 +360,7 @@ export function OnchainSummerDashboard({
                         style={{ borderColor: "rgba(10,11,31,0.1)" }}
                       >
                         <span
-                          className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em]"
+                          className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em]"
                           style={{ background: SUN, color: NIGHT }}
                         >
                           {verb}
