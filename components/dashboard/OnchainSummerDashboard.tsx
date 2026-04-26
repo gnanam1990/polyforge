@@ -10,23 +10,26 @@ import {
   type DashboardMarket,
   type DashboardPosition,
 } from "@/lib/dashboard-adapters";
-
-const SANS = `"Satoshi", system-ui, -apple-system, sans-serif`;
-const SERIF = `"Fraunces", Georgia, serif`;
-const MONO = `"JetBrains Mono", monospace`;
-
-function pluralize(n: number, word: string, pluralForm?: string): string {
-  if (n === 1) return word;
-  return pluralForm ?? `${word}s`;
-}
-
-const SUN = "#FFD12F";
-const SKY = "#3B82F6";
-const BASE = "#0052FF";
-const NIGHT = "#0A0B1F";
-const CREAM = "#FFF8E0";
-const PINK = "#FF6BD6";
-const INK = "#0A0B1F";
+import {
+  BASE,
+  BigChip,
+  CREAM,
+  INK,
+  MONO,
+  NIGHT,
+  PINK,
+  pluralize,
+  Polaroid,
+  SANS,
+  SectionHeader,
+  SERIF,
+  SKY,
+  Stamp,
+  SummerFooter,
+  Sun,
+  SUMMER_GRADIENT,
+  SUN,
+} from "@/lib/onchain-summer-theme";
 
 export interface OnchainSummerDashboardProps {
   creator: DashboardCreator;
@@ -63,13 +66,12 @@ export function OnchainSummerDashboard({
     <main
       className="relative min-h-screen overflow-hidden"
       style={{
-        background: `linear-gradient(180deg, ${SKY} 0%, ${SUN} 65%, ${CREAM} 100%)`,
+        background: SUMMER_GRADIENT,
         color: INK,
         fontFamily: SANS,
       }}
     >
       <Sun />
-      <Anims />
 
       <div className="relative z-10 mx-auto max-w-[1200px] px-6 pb-20 pt-10">
         {/* Stamp + masthead */}
@@ -391,30 +393,7 @@ export function OnchainSummerDashboard({
           </section>
         )}
 
-        <footer
-          className="mt-16 flex items-center justify-between border-t pt-5 text-xs"
-          style={{
-            borderColor: "rgba(10,11,31,0.2)",
-            color: NIGHT,
-            fontFamily: MONO,
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <span
-              style={{
-                background: BASE,
-                color: "#FFF",
-                padding: "2px 6px",
-                borderRadius: 2,
-                fontWeight: 700,
-              }}
-            >
-              ◆ BASE
-            </span>
-            <span>onchain summer ’26 — chain 84532</span>
-          </div>
-          <span>{shortAddr(creator.address)}</span>
-        </footer>
+        <SummerFooter address={shortAddr(creator.address)} />
       </div>
     </main>
   );
@@ -422,173 +401,6 @@ export function OnchainSummerDashboard({
 
 /* — pieces — */
 
-function BigChip({
-  color,
-  label,
-  value,
-  fg,
-  cta,
-  ctaDisabled,
-  ctaTooltip,
-}: {
-  color: string;
-  label: string;
-  value: string;
-  fg?: string;
-  cta?: string;
-  ctaDisabled?: boolean;
-  ctaTooltip?: string;
-}) {
-  return (
-    <div
-      className="rounded-2xl p-5"
-      style={{
-        background: color,
-        color: fg ?? NIGHT,
-        boxShadow: "0 12px 30px rgba(0,0,0,0.15)",
-      }}
-    >
-      <div
-        className="text-[10px] uppercase tracking-[0.42em]"
-        style={{ fontFamily: MONO, opacity: 0.75 }}
-      >
-        {label}
-      </div>
-      <div
-        className="mt-2 leading-[0.9] tabular-nums"
-        style={{
-          fontFamily: SANS,
-          fontWeight: 900,
-          fontSize: "clamp(32px, 4.5vw, 56px)",
-          letterSpacing: "-0.03em",
-        }}
-      >
-        {value}
-      </div>
-      {cta && (
-        <button
-          type="button"
-          disabled={ctaDisabled}
-          title={ctaTooltip}
-          className="mt-3 rounded-full px-3 py-1.5 text-sm font-bold"
-          style={{
-            background: NIGHT,
-            color: SUN,
-            cursor: ctaDisabled ? "not-allowed" : "pointer",
-            opacity: ctaDisabled ? 0.55 : 1,
-          }}
-        >
-          {cta}
-        </button>
-      )}
-    </div>
-  );
-}
-
-function SectionHeader({
-  title,
-  subtitle,
-  small,
-}: {
-  title: string;
-  subtitle: string;
-  small?: boolean;
-}) {
-  return (
-    <div>
-      <div
-        className="text-[10px] uppercase tracking-[0.42em]"
-        style={{ fontFamily: MONO, color: BASE }}
-      >
-        ✦ {subtitle}
-      </div>
-      <h2
-        className="mt-2 leading-tight"
-        style={{
-          fontFamily: SERIF,
-          fontStyle: "italic",
-          fontSize: small ? 28 : "clamp(36px, 5vw, 64px)",
-          letterSpacing: "-0.025em",
-          color: NIGHT,
-        }}
-      >
-        {title}
-      </h2>
-    </div>
-  );
-}
-
-function Polaroid({
-  m,
-  index,
-}: {
-  m: DashboardMarket;
-  index: number;
-}) {
-  const v = VIBE_ACCENTS[m.vibe];
-  const tilt = ((index * 7) % 6) - 3;
-  return (
-    <Link
-      href={`/market/${m.address}`}
-      className="group block rounded-md bg-white p-3 shadow-[0_18px_40px_rgba(0,0,0,0.18)] transition-transform hover:rotate-0 hover:-translate-y-1"
-      style={{ transform: `rotate(${tilt}deg)`, color: NIGHT }}
-    >
-      <div
-        className="relative flex aspect-[4/3] items-end overflow-hidden rounded-sm p-4"
-        style={{
-          background:
-            m.vibe === "cyberpunk"
-              ? "linear-gradient(135deg, #00FF94 0%, #003D26 100%)"
-              : m.vibe === "minimal"
-                ? "linear-gradient(135deg, #DDDDDD 0%, #4A4A4A 100%)"
-                : m.vibe === "degen"
-                  ? "linear-gradient(135deg, #FFCC00 0%, #FF6B00 100%)"
-                  : m.vibe === "zen"
-                    ? "linear-gradient(135deg, #BDE3CB 0%, #5C8B72 100%)"
-                    : m.vibe === "retro"
-                      ? "linear-gradient(135deg, #FF8800 0%, #00BBAA 100%)"
-                      : "linear-gradient(135deg, #FF3355 0%, #1A0008 100%)",
-          color: "#FFFFFF",
-        }}
-      >
-        <div
-          className="text-[11px] font-semibold uppercase tracking-[0.32em]"
-          style={{
-            fontFamily: MONO,
-            color: "#FFFFFF",
-            textShadow: "0 2px 6px rgba(0,0,0,0.4)",
-          }}
-        >
-          ▌ {v.label}
-        </div>
-        <div
-          className="absolute right-3 top-3 rounded-full bg-white px-2 py-0.5 text-[10px] font-bold tabular-nums"
-          style={{ color: BASE, fontFamily: MONO }}
-        >
-          {m.yesPct}¢
-        </div>
-      </div>
-
-      <div className="mt-3">
-        <div className="line-clamp-2 text-[15px] font-medium leading-snug">
-          “{m.question}”
-        </div>
-        <div
-          className="mt-2 flex items-center justify-between text-[11px]"
-          style={{ fontFamily: MONO, color: "#5C6470" }}
-        >
-          <span>
-            №{String(index).padStart(2, "0")}
-            {m.createdLabel ? ` · ${m.createdLabel}` : ""}
-          </span>
-          <span style={{ color: BASE, fontWeight: 600 }}>
-            {fmtUsd(m.volumeUsd, { compact: true })} VOL
-          </span>
-        </div>
-      </div>
-    </Link>
-  );
-}
 
 function PolaroidSkeleton() {
   return (
@@ -670,102 +482,3 @@ function ConnectFallback() {
   );
 }
 
-function Stamp() {
-  return (
-    <div
-      className="relative hidden flex-shrink-0 sm:block"
-      style={{ transform: "rotate(6deg)" }}
-    >
-      <div
-        className="grid place-items-center bg-white p-2"
-        style={{
-          width: 120,
-          height: 140,
-          backgroundImage:
-            `repeating-linear-gradient(45deg, white 0 6px, transparent 6px 8px)`,
-          backgroundColor: "white",
-          boxShadow: "0 12px 30px rgba(0,0,0,0.18)",
-          border: `2px dashed ${NIGHT}`,
-        }}
-      >
-        <div className="text-center">
-          <div
-            style={{
-              fontFamily: SANS,
-              fontWeight: 900,
-              fontSize: 18,
-              color: BASE,
-              letterSpacing: "0.18em",
-            }}
-          >
-            ◆ BASE
-          </div>
-          <div
-            style={{
-              fontFamily: SERIF,
-              fontStyle: "italic",
-              fontSize: 14,
-              color: NIGHT,
-              marginTop: 4,
-            }}
-          >
-            onchain
-          </div>
-          <div
-            style={{
-              fontFamily: SANS,
-              fontWeight: 900,
-              fontSize: 22,
-              color: SUN,
-              WebkitTextStroke: `1.5px ${NIGHT}`,
-              marginTop: -2,
-            }}
-          >
-            SUMMER
-          </div>
-          <div
-            style={{
-              fontFamily: MONO,
-              fontSize: 9,
-              color: NIGHT,
-              letterSpacing: "0.32em",
-              marginTop: 4,
-            }}
-          >
-            APR 26 · 2026
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Sun() {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute"
-      style={{
-        top: "-15%",
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: "70vw",
-        height: "70vw",
-        maxWidth: 800,
-        maxHeight: 800,
-        borderRadius: "50%",
-        background: `radial-gradient(circle, ${SUN} 0%, ${SUN} 30%, transparent 60%)`,
-        animation: "pf-spin 80s linear infinite",
-      }}
-    />
-  );
-}
-
-function Anims() {
-  return (
-    <style>{`
-      @keyframes pf-spin { from { transform: translateX(-50%) rotate(0) } to { transform: translateX(-50%) rotate(360deg) } }
-      @keyframes pf-pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.45 } }
-    `}</style>
-  );
-}
