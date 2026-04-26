@@ -698,8 +698,11 @@ export function StepReview({
           title={disabledReason ?? undefined}
           className="flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-transform"
           style={{
-            background: disableDeploy ? "rgba(10,11,31,0.1)" : NIGHT,
-            color: disableDeploy ? "rgba(10,11,31,0.4)" : SUN,
+            background: disableDeploy ? "#FFFFFF" : NIGHT,
+            color: disableDeploy ? "rgba(10,11,31,0.5)" : SUN,
+            border: disableDeploy
+              ? `1.5px solid rgba(10,11,31,0.25)`
+              : "none",
             cursor: disableDeploy ? "not-allowed" : "pointer",
             fontFamily: SANS,
             boxShadow: disableDeploy

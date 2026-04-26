@@ -104,8 +104,9 @@ export function StepVibe({ question, vibeKey, onSelect, onBack, onContinue }: Pr
           disabled={!canContinue}
           className="rounded-full px-6 py-3 text-base font-semibold transition-transform"
           style={{
-            background: canContinue ? NIGHT : "rgba(10,11,31,0.1)",
-            color: canContinue ? SUN : "rgba(10,11,31,0.4)",
+            background: canContinue ? NIGHT : "#FFFFFF",
+            color: canContinue ? SUN : "rgba(10,11,31,0.5)",
+            border: canContinue ? "none" : `1.5px solid rgba(10,11,31,0.25)`,
             cursor: canContinue ? "pointer" : "not-allowed",
             fontFamily: SANS,
             boxShadow: canContinue

@@ -175,8 +175,9 @@ export function StepQuestion({
             isValid && "hover:scale-[1.02]",
           )}
           style={{
-            background: isValid ? NIGHT : "rgba(10,11,31,0.1)",
-            color: isValid ? SUN : "rgba(10,11,31,0.4)",
+            background: isValid ? NIGHT : "#FFFFFF",
+            color: isValid ? SUN : "rgba(10,11,31,0.5)",
+            border: isValid ? "none" : `1.5px solid rgba(10,11,31,0.25)`,
             cursor: isValid ? "pointer" : "not-allowed",
             fontFamily: SANS,
             boxShadow: isValid
