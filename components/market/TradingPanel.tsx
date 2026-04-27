@@ -74,7 +74,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
 
   const [yesSide, setYesSide] = useState(true);
   const [amount, setAmount] = useState("");
-  const [slippageBps, setSlippageBps] = useState(200);
+  const [slippageBps, setSlippageBps] = useState(500);
   const [showSlippage, setShowSlippage] = useState(false);
 
   const zeroLiquidity = market.reserveYes === 0n && market.reserveNo === 0n;
@@ -217,11 +217,14 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
         <button
           type="button"
           onClick={() => setYesSide(true)}
-          className="px-3 py-3 text-sm transition-colors"
+          className="px-3 py-3 text-sm transition-all hover:opacity-90"
           style={{
-            background: yesSide ? "var(--yes)" : "transparent",
+            background: yesSide
+              ? "var(--yes)"
+              : "color-mix(in srgb, var(--fg) 8%, transparent)",
             color: yesSide ? "var(--yes-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
+            borderRight: "var(--border-width) solid var(--border)",
           }}
         >
           <span className="block text-[10px] uppercase tracking-[0.18em] opacity-80">
@@ -232,9 +235,11 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
         <button
           type="button"
           onClick={() => setYesSide(false)}
-          className="px-3 py-3 text-sm transition-colors"
+          className="px-3 py-3 text-sm transition-all hover:opacity-90"
           style={{
-            background: !yesSide ? "var(--no)" : "transparent",
+            background: !yesSide
+              ? "var(--no)"
+              : "color-mix(in srgb, var(--fg) 8%, transparent)",
             color: !yesSide ? "var(--no-text)" : "var(--fg)",
             fontFamily: "var(--font-display)",
           }}
@@ -277,22 +282,29 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
           </span>
         </div>
         <div className="mt-2 flex gap-1.5">
-          {QUICK_AMOUNTS.map((a) => (
-            <button
-              key={a}
-              type="button"
-              onClick={() => setAmount(a)}
-              className="flex-1 rounded-[var(--radius)] py-1.5 text-xs transition-colors"
-              style={{
-                border: "var(--border-width) solid var(--border)",
-                background: "transparent",
-                color: "var(--fg)",
-                fontFamily: "var(--font-mono)",
-              }}
-            >
-              ${a}
-            </button>
-          ))}
+          {QUICK_AMOUNTS.map((a) => {
+            const selected = amount === a;
+            return (
+              <button
+                key={a}
+                type="button"
+                onClick={() => setAmount(a)}
+                className="flex-1 rounded-[var(--radius)] py-1.5 text-xs transition-all hover:opacity-90"
+                style={{
+                  border: `var(--border-width) solid ${
+                    selected ? "var(--accent)" : "var(--border)"
+                  }`,
+                  background: selected
+                    ? "var(--accent)"
+                    : "color-mix(in srgb, var(--fg) 6%, transparent)",
+                  color: selected ? "var(--button-text)" : "var(--fg)",
+                  fontFamily: "var(--font-mono)",
+                }}
+              >
+                ${a}
+              </button>
+            );
+          })}
         </div>
         {isConnected && (
           <div
