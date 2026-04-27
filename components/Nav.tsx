@@ -44,7 +44,7 @@ export function Nav() {
       style={{ paddingTop: 12 }}
     >
       <div
-        className="mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-2xl px-5 py-3"
+        className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-6 rounded-2xl px-5 py-3"
         style={{
           background: "#FFFFFF",
           color: NIGHT,
@@ -88,7 +88,7 @@ export function Nav() {
 
         {/* Links */}
         <nav
-          className="hidden items-center gap-7 md:flex"
+          className="hidden items-center justify-center gap-7 md:flex"
           style={{ fontFamily: SANS }}
         >
           {LINKS.map((l) => {
