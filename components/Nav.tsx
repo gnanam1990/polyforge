@@ -44,7 +44,7 @@ export function Nav() {
       style={{ paddingTop: 12 }}
     >
       <div
-        className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-6 rounded-2xl px-5 py-3"
+        className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 rounded-2xl px-5 py-3"
         style={{
           background: "#FFFFFF",
           color: NIGHT,
@@ -86,10 +86,18 @@ export function Nav() {
           </span>
         </Link>
 
-        {/* Links */}
+        {/* Links — absolutely centered to the full nav width so logo/connect
+            asymmetry doesn't shift them off-center. */}
         <nav
-          className="hidden items-center justify-center gap-7 md:flex"
-          style={{ fontFamily: SANS }}
+          className="hidden items-center gap-7 md:flex"
+          style={{
+            fontFamily: SANS,
+            position: "absolute",
+            left: "50%",
+            top: "50%",
+            transform: "translate(-50%, -50%)",
+            pointerEvents: "auto",
+          }}
         >
           {LINKS.map((l) => {
             const active = isActive(pathname, l);
