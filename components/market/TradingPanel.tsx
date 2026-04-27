@@ -75,7 +75,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
   const [yesSide, setYesSide] = useState(true);
   const [amount, setAmount] = useState("");
   const [slippageBps, setSlippageBps] = useState(500);
-  const [showSlippage, setShowSlippage] = useState(false);
+  const [slippageInput, setSlippageInput] = useState("5");
 
   const zeroLiquidity = market.reserveYes === 0n && market.reserveNo === 0n;
 
@@ -369,46 +369,31 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
       )}
 
       {/* Slippage */}
-      <div className="mt-3">
-        <button
-          type="button"
-          onClick={() => setShowSlippage((v) => !v)}
-          className="flex w-full items-center justify-between text-[11px] opacity-70"
-          style={{ fontFamily: "var(--font-mono)" }}
-        >
-          <span>Slippage</span>
-          <span className="tabular-nums">{(slippageBps / 100).toFixed(2)}%</span>
-        </button>
-        {showSlippage && (
-          <div className="mt-2 flex items-center gap-2">
-            <input
-              type="number"
-              min={10}
-              max={1000}
-              step={10}
-              value={slippageBps}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v)) {
-                  setSlippageBps(Math.max(10, Math.min(1000, Math.floor(v))));
-                }
-              }}
-              className="w-full rounded-[var(--radius)] px-2 py-1 text-xs tabular-nums outline-none"
-              style={{
-                border: "var(--border-width) solid var(--border)",
-                background: "transparent",
-                color: "var(--fg)",
-                fontFamily: "var(--font-mono)",
-              }}
-            />
-            <span
-              className="text-[11px] opacity-60"
-              style={{ fontFamily: "var(--font-mono)" }}
-            >
-              bps
-            </span>
-          </div>
-        )}
+      <div
+        className="mt-3 flex items-center justify-between text-[11px] opacity-70"
+        style={{ fontFamily: "var(--font-mono)" }}
+      >
+        <span>Slippage</span>
+        <div className="flex items-center gap-1">
+          <input
+            inputMode="decimal"
+            value={slippageInput}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v !== "" && !/^\d*\.?\d{0,2}$/.test(v)) return;
+              setSlippageInput(v);
+              if (v === "" || v === ".") {
+                setSlippageBps(500);
+                return;
+              }
+              const n = parseFloat(v);
+              if (Number.isFinite(n)) setSlippageBps(Math.round(n * 100));
+            }}
+            className="w-12 bg-transparent text-right tabular-nums outline-none"
+            style={{ fontFamily: "var(--font-mono)", color: "var(--fg)" }}
+          />
+          <span className="tabular-nums">%</span>
+        </div>
       </div>
 
       {/* Error panel */}
