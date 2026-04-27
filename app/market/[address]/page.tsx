@@ -14,7 +14,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const baseUrl = getBaseUrl();
   const imageUrl = `${baseUrl}/api/frame/${address}/image`;
-  const marketUrl = `${baseUrl}/market/${address}`;
 
   return {
     title: `${market.question} | PolyForge`,
@@ -24,15 +23,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: market.description,
       images: [{ url: imageUrl, width: 1200, height: 630 }],
     },
+    // Frame v1: single post_url shared by all buttons; the action handler
+    // dispatches on `untrustedData.buttonIndex` (1=YES, 2=NO, 3=Refresh)
+    // and routes to the amount picker or approve prompt as needed.
     other: {
       "fc:frame": "vNext",
       "fc:frame:image": imageUrl,
       "fc:frame:image:aspect_ratio": "1.91:1",
       "fc:frame:post_url": `${baseUrl}/api/frame/${address}/action`,
       "fc:frame:button:1": "Buy YES",
-      "fc:frame:button:1:action": "link",
-      "fc:frame:button:1:target": `${marketUrl}?side=yes`,
-      "fc:frame:button:2": "Refresh prices",
+      "fc:frame:button:1:action": "post",
+      "fc:frame:button:2": "Buy NO",
+      "fc:frame:button:2:action": "post",
+      "fc:frame:button:3": "Refresh",
+      "fc:frame:button:3:action": "post",
     },
   };
 }

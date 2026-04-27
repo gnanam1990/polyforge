@@ -5,22 +5,32 @@ import { VIBES } from "@/lib/vibes";
 export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
+type Step = "pick-amount" | "approve-prompt" | "approve-success" | "success";
+
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ address: string }> }
 ) {
   const { address } = await params;
+  const url = new URL(request.url);
+  const step = url.searchParams.get("step") as Step | null;
+  const sideParam = url.searchParams.get("side");
+  const amountParam = url.searchParams.get("amount");
+  const side: "yes" | "no" | null =
+    sideParam === "yes" || sideParam === "no" ? sideParam : null;
 
   try {
     const market = await fetchMarketServer(address);
-
-    if (!market.found) {
-      return fallback("Market not found");
-    }
+    if (!market.found) return fallback("Market not found");
 
     const vibe = VIBES[market.vibeKey];
-    const yesPercent = Math.round(Math.max(0, Math.min(1, market.yesPrice)) * 100);
+    const yesPercent = Math.round(
+      Math.max(0, Math.min(1, market.yesPrice)) * 100,
+    );
     const noPercent = 100 - yesPercent;
+
+    // Step-specific overlay text. Returns null for the default Screen-1 view.
+    const overlay = renderOverlay(step, side, amountParam);
 
     return new ImageResponse(
       (
@@ -34,6 +44,7 @@ export async function GET(
             color: vibe.colors.fg,
             padding: 60,
             fontFamily: "system-ui, sans-serif",
+            position: "relative",
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
@@ -46,7 +57,14 @@ export async function GET(
                 borderRadius: vibe.layout.radius,
               }}
             />
-            <div style={{ display: "flex", fontSize: 30, fontWeight: 800, letterSpacing: -0.5 }}>
+            <div
+              style={{
+                display: "flex",
+                fontSize: 30,
+                fontWeight: 800,
+                letterSpacing: -0.5,
+              }}
+            >
               PolyForge
             </div>
             <div
@@ -75,6 +93,39 @@ export async function GET(
           >
             {truncate(market.question, 140)}
           </div>
+
+          {overlay ? (
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                marginTop: 40,
+                padding: "24px 32px",
+                backgroundColor: vibe.colors.accent,
+                color: vibe.colors.bg,
+                borderRadius: vibe.layout.radius,
+                fontSize: 44,
+                fontWeight: 800,
+                letterSpacing: -0.5,
+                alignSelf: "flex-start",
+              }}
+            >
+              {overlay.title}
+              {overlay.sub ? (
+                <div
+                  style={{
+                    display: "flex",
+                    fontSize: 24,
+                    fontWeight: 600,
+                    marginTop: 8,
+                    opacity: 0.85,
+                  }}
+                >
+                  {overlay.sub}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           <div
             style={{
@@ -158,11 +209,41 @@ export async function GET(
           </div>
         </div>
       ),
-      { width: 1200, height: 630 }
+      { width: 1200, height: 630 },
     );
   } catch {
     return fallback("Market not found");
   }
+}
+
+function renderOverlay(
+  step: Step | null,
+  side: "yes" | "no" | null,
+  amount: string | null,
+): { title: string; sub?: string } | null {
+  const sideUpper = side ? side.toUpperCase() : "";
+  if (step === "pick-amount" && side) {
+    return { title: `Buying ${sideUpper}`, sub: "pick an amount" };
+  }
+  if (step === "approve-prompt" && side) {
+    return {
+      title: "Approve $100 USDC",
+      sub: `One-time approval before buying ${sideUpper}`,
+    };
+  }
+  if (step === "approve-success" && side) {
+    return {
+      title: "✓ Approved",
+      sub: `Pick an amount to buy ${sideUpper}`,
+    };
+  }
+  if (step === "success" && side && amount) {
+    return {
+      title: `✓ Bought $${amount} ${sideUpper}`,
+      sub: "Open dashboard to view position",
+    };
+  }
+  return null;
 }
 
 function truncate(s: string, max: number): string {
@@ -190,6 +271,6 @@ function fallback(message: string) {
         {message}
       </div>
     ),
-    { width: 1200, height: 630 }
+    { width: 1200, height: 630 },
   );
 }
