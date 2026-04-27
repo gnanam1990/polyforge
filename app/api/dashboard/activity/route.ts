@@ -28,9 +28,14 @@ function pow10(n: number): bigint {
 }
 const SCALE_6 = pow10(6);
 
-/** Convert a 6-decimal NUMERIC string (USDC/shares scale) to a JS number. */
-function fromUnits6(raw: string): number {
-  let s = raw;
+/**
+ * Convert a 6-decimal NUMERIC value (USDC/shares scale) to a JS number.
+ * supabase-js may return NUMERIC as string OR number (small values come
+ * back as JS number), so coerce to string before any string ops.
+ */
+function fromUnits6(raw: string | number | bigint | null | undefined): number {
+  if (raw === null || raw === undefined) return 0;
+  let s = String(raw);
   let neg = false;
   if (s.startsWith("-")) {
     neg = true;
