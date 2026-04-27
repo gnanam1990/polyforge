@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import useSWR from "swr";
 import { useChainId } from "wagmi";
 import {
   createPublicClient,
@@ -48,11 +49,8 @@ const FEES_WITHDRAWN = parseAbiItem(
   "event FeesWithdrawn(address indexed recipient, uint256 amount)",
 );
 
-// Public Sepolia RPC caps eth_getLogs at 10K blocks per call. We need broader
-// coverage than that to see "today" — Sepolia produces ~2s blocks → 10K is
-// only ~5h. Sweep 3 sequential chunks (~30K blocks ≈ 16h) to catch the most
-// recent day of activity. Each chunk is wrapped in safeGetLogs so a failure
-// in one chunk doesn't take the whole scan down.
+// Fallback path only — used when the Postgres-backed activity endpoint
+// returns empty (poller behind) or errors. Sweeps a 30K-block (~16h) window.
 const LOG_WINDOW_BLOCKS = 9_990n;
 const MAX_CHUNKS = 3;
 const OUTCOME_LABELS: Record<number, "yes" | "no" | "invalid"> = {
@@ -66,9 +64,6 @@ const client = createPublicClient({
   transport: http(process.env.NEXT_PUBLIC_RPC_URL || "https://sepolia.base.org"),
 });
 
-// Per-call tolerance: if Sepolia's public RPC rate-limits one of our 13+
-// parallel getLogs calls, we don't want the whole feed to vanish. Wrap each
-// request and return [] on failure so the rest of the scan still surfaces.
 async function safeGetLogs<T>(
   label: string,
   fn: () => Promise<T[]>,
@@ -77,16 +72,12 @@ async function safeGetLogs<T>(
     return await fn();
   } catch (err) {
     if (process.env.NODE_ENV !== "production") {
-      console.warn(`[creator-activity] ${label} failed:`, err);
+      console.warn(`[creator-activity fallback] ${label} failed:`, err);
     }
     return [];
   }
 }
 
-/**
- * Sweep `MAX_CHUNKS` consecutive 9990-block windows backwards from `latest`,
- * concatenating results. Stops early at block 0. Each chunk failure-tolerant.
- */
 async function scanRange<T>(
   label: string,
   latest: bigint,
@@ -111,6 +102,13 @@ interface Args {
   marketAddresses: `0x${string}`[];
 }
 
+const fetcher = async (url: string): Promise<DashboardActivity[]> => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`activity fetch ${res.status}`);
+  const json = (await res.json()) as { activity: DashboardActivity[] };
+  return (json.activity ?? []).map((a) => ({ ...a, relative: relativeTime(a.ts) }));
+};
+
 export function useCreatorActivity({
   creator,
   markets,
@@ -121,10 +119,21 @@ export function useCreatorActivity({
     ADDRESSES[chainId as SupportedChainId] ?? ADDRESSES[DEFAULT_CHAIN_ID];
   const factoryAddr = cfg.factory;
 
-  const [activity, setActivity] = useState<DashboardActivity[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data: apiActivity, error: apiError, isLoading: apiLoading } = useSWR<
+    DashboardActivity[]
+  >(
+    creator ? `/api/dashboard/activity?creator=${creator}&limit=50` : null,
+    fetcher,
+    { refreshInterval: 30_000, revalidateOnFocus: false },
+  );
 
-  // Fast-lookup table: market address → (question, vibe).
+  const apiHasData = !!apiActivity && apiActivity.length > 0;
+
+  const [fallbackActivity, setFallbackActivity] = useState<DashboardActivity[]>(
+    [],
+  );
+  const [fallbackLoading, setFallbackLoading] = useState(false);
+
   const marketMeta = useMemo(() => {
     const m = new Map<string, { question: string; vibe: VibeKey }>();
     markets.forEach((mk) =>
@@ -133,25 +142,33 @@ export function useCreatorActivity({
     return m;
   }, [markets]);
 
-  // Stable joined key so the effect doesn't refetch on every parent render.
   const marketsKey = useMemo(
     () => marketAddresses.map((a) => a.toLowerCase()).sort().join(","),
     [marketAddresses],
   );
 
+  const shouldFallback =
+    !!creator &&
+    !apiLoading &&
+    !apiHasData &&
+    (apiError !== undefined || (apiActivity && apiActivity.length === 0));
+
   useEffect(() => {
-    if (!creator || markets.length === 0 || marketAddresses.length === 0) {
-      setActivity([]);
-      setIsLoading(false);
+    if (
+      !shouldFallback ||
+      !creator ||
+      markets.length === 0 ||
+      marketAddresses.length === 0
+    ) {
+      setFallbackActivity([]);
       return;
     }
     let cancelled = false;
-    setIsLoading(true);
+    setFallbackLoading(true);
 
     async function scan() {
       try {
         const latest = await client.getBlockNumber();
-
         const [createdLogs, ...perMarketLogs] = await Promise.all([
           scanRange("MarketCreated", latest, (from, to) =>
             client.getLogs({
@@ -221,8 +238,6 @@ export function useCreatorActivity({
           }),
         ]);
 
-        // Collect every block we touched once, then look up timestamps in
-        // parallel — we want O(blocks) RPC calls, not O(events).
         const allLogs: Log[] = [
           ...createdLogs,
           ...perMarketLogs.flatMap((p) => [
@@ -247,7 +262,6 @@ export function useCreatorActivity({
         );
 
         const out: DashboardActivity[] = [];
-
         for (const log of createdLogs) {
           const ts = blockTs.get(log.blockNumber!) ?? 0;
           const market = log.args.market as `0x${string}`;
@@ -264,9 +278,8 @@ export function useCreatorActivity({
             marketAddress: market,
           });
         }
-
         for (const p of perMarketLogs) {
-          const meta = marketMeta.get(p.addr.toLowerCase()) ?? {
+          const md = marketMeta.get(p.addr.toLowerCase()) ?? {
             question: "Unknown market",
             vibe: "minimal" as VibeKey,
           };
@@ -276,13 +289,11 @@ export function useCreatorActivity({
               kind: "trade",
               ts,
               relative: relativeTime(ts),
-              question: meta.question,
-              vibe: meta.vibe,
+              question: md.question,
+              vibe: md.vibe,
               marketAddress: p.addr,
               side: log.args.yesSide ? "YES" : "NO",
-              amountUsd: Number(
-                formatUnits(log.args.collateralIn as bigint, 6),
-              ),
+              amountUsd: Number(formatUnits(log.args.collateralIn as bigint, 6)),
               shares: Number(formatUnits(log.args.sharesOut as bigint, 6)),
             });
           }
@@ -292,8 +303,8 @@ export function useCreatorActivity({
               kind: "claim",
               ts,
               relative: relativeTime(ts),
-              question: meta.question,
-              vibe: meta.vibe,
+              question: md.question,
+              vibe: md.vibe,
               marketAddress: p.addr,
               payoutUsd: Number(formatUnits(log.args.payout as bigint, 6)),
             });
@@ -304,8 +315,8 @@ export function useCreatorActivity({
               kind: "fees",
               ts,
               relative: relativeTime(ts),
-              question: meta.question,
-              vibe: meta.vibe,
+              question: md.question,
+              vibe: md.vibe,
               marketAddress: p.addr,
               amountUsd: Number(formatUnits(log.args.amount as bigint, 6)),
             });
@@ -316,8 +327,8 @@ export function useCreatorActivity({
               kind: "propose",
               ts,
               relative: relativeTime(ts),
-              question: meta.question,
-              vibe: meta.vibe,
+              question: md.question,
+              vibe: md.vibe,
               marketAddress: p.addr,
             });
           }
@@ -330,38 +341,36 @@ export function useCreatorActivity({
               kind: "resolve",
               ts,
               relative: relativeTime(ts),
-              question: meta.question,
-              vibe: meta.vibe,
+              question: md.question,
+              vibe: md.vibe,
               marketAddress: p.addr,
               outcome,
             });
           }
         }
-
         out.sort((a, b) => b.ts - a.ts);
-        if (!cancelled) {
-          setActivity(out.slice(0, 10));
-        }
-      } catch (err) {
-        // Swallow — show empty state. Activity is enrichment, not core.
-        if (!cancelled) {
-          setActivity([]);
-        }
-        if (process.env.NODE_ENV !== "production") {
-          console.warn("useCreatorActivity scan failed:", err);
-        }
+        if (!cancelled) setFallbackActivity(out.slice(0, 10));
+      } catch {
+        if (!cancelled) setFallbackActivity([]);
       } finally {
-        if (!cancelled) setIsLoading(false);
+        if (!cancelled) setFallbackLoading(false);
       }
     }
 
     void scan();
-    const id = setInterval(scan, 30_000);
     return () => {
       cancelled = true;
-      clearInterval(id);
     };
-  }, [creator, factoryAddr, marketsKey, marketMeta, markets.length, marketAddresses]);
+  }, [
+    shouldFallback,
+    creator,
+    factoryAddr,
+    marketsKey,
+    marketMeta,
+    markets.length,
+    marketAddresses,
+  ]);
 
-  return { activity, isLoading };
+  const activity = apiHasData ? apiActivity!.slice(0, 10) : fallbackActivity;
+  return { activity, isLoading: apiLoading || fallbackLoading };
 }

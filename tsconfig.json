@@ -31,7 +31,7 @@
     "**/*.mts"
   ],
   "exclude": [
-    "indexer", // Parked Stage 10 — has Abi typing errors, see contracts/NOTES.md
+    "indexer.archived", // Parked Stage 10 Ponder attempt — replaced by app/api/poller
     "node_modules"
   ]
 }
