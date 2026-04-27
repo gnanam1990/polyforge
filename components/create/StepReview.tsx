@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, Check, ChevronDown, Loader2 } from "lucide-react";
+import { formatUnits, parseUnits } from "viem";
 import { useAccount, useChainId } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
 import { VibeProvider } from "@/components/VibeProvider";
@@ -11,8 +12,10 @@ import { VIBES, type VibeKey } from "@/lib/vibes";
 import { cn } from "@/lib/utils";
 import type { GenerateResponse } from "@/lib/ai/schemas";
 import { useCreateMarket } from "@/lib/contracts/useCreateMarket";
+import { useUsdcAllowance } from "@/lib/contracts/useUsdcAllowance";
+import { useApproveUsdc } from "@/lib/contracts/useApproveUsdc";
 import { VIBE_KEY_TO_INDEX } from "@/lib/contracts/factory";
-import type { SupportedChainId } from "@/lib/contracts/addresses";
+import { ADDRESSES, type SupportedChainId } from "@/lib/contracts/addresses";
 import { DeploySuccessModal } from "./DeploySuccessModal";
 import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 import {
@@ -113,12 +116,49 @@ export function StepReview({
   const [generated, setGenerated] = useState<GenerateResponse | null>(null);
   const [error, setError] = useState<ErrorState>({ kind: "none" });
   const [showEdgeCases, setShowEdgeCases] = useState(false);
+  const [liquidityAmount, setLiquidityAmount] = useState("10");
   const requestedRef = useRef(false);
 
   const isSupportedChain = chainId === base.id || chainId === baseSepolia.id;
-  const create = useCreateMarket(
-    isSupportedChain ? (chainId as SupportedChainId) : undefined,
-  );
+  const supportedChainId = isSupportedChain
+    ? (chainId as SupportedChainId)
+    : undefined;
+  const create = useCreateMarket(supportedChainId);
+  const factoryAddr = supportedChainId
+    ? (ADDRESSES[supportedChainId].factory as `0x${string}`)
+    : undefined;
+  const {
+    allowance,
+    balance,
+    refetch: refetchAllowance,
+    usdc,
+  } = useUsdcAllowance(factoryAddr, supportedChainId);
+  const approveTx = useApproveUsdc(usdc, factoryAddr);
+
+  const liquidityRaw = useMemo<bigint>(() => {
+    const t = liquidityAmount.trim();
+    if (!t || !/^\d+(\.\d{0,6})?$/.test(t)) return 0n;
+    try {
+      return parseUnits(t, 6);
+    } catch {
+      return 0n;
+    }
+  }, [liquidityAmount]);
+
+  const liquidityError: string | null = (() => {
+    const t = liquidityAmount.trim();
+    if (t === "") return "Required";
+    const n = Number(t);
+    if (!Number.isFinite(n) || n < 1) return "Minimum 1 USDC";
+    if (isConnected && liquidityRaw > balance) return "Exceeds balance";
+    return null;
+  })();
+
+  const needsApproval = liquidityRaw > 0n && allowance < liquidityRaw;
+
+  useEffect(() => {
+    if (approveTx.isSuccess) refetchAllowance();
+  }, [approveTx.isSuccess, refetchAllowance]);
 
   async function generate() {
     setError({ kind: "none" });
@@ -189,19 +229,36 @@ export function StepReview({
   else if (!generated) disabledReason = "Waiting for generation to finish.";
   else if (question.trim().length < 10) disabledReason = "Question is too short.";
   else if (!isFutureDeadline) disabledReason = "Deadline must be in the future.";
+  else if (liquidityError) disabledReason = liquidityError;
 
-  const deployLabel = create.isPending
-    ? "Waiting for signature…"
-    : create.isConfirming
-      ? "Confirming on Base…"
-      : chainId === base.id
+  const approveBusy = approveTx.isPending || approveTx.isConfirming;
+  const deployBusy = create.isPending || create.isConfirming;
+  const busy = approveBusy || deployBusy;
+
+  let actionLabel: string;
+  let actionOnClick: (() => void) | undefined;
+  if (approveTx.isPending) {
+    actionLabel = "Waiting for signature…";
+  } else if (approveTx.isConfirming) {
+    actionLabel = "Approving USDC…";
+  } else if (create.isPending) {
+    actionLabel = "Waiting for signature…";
+  } else if (create.isConfirming) {
+    actionLabel = "Confirming on Base…";
+  } else if (needsApproval) {
+    actionLabel = `Approve ${liquidityAmount || "0"} USDC`;
+    actionOnClick = () => approveTx.approve(liquidityRaw);
+  } else {
+    actionLabel =
+      chainId === base.id
         ? "Deploy to Base"
         : chainId === baseSepolia.id
           ? "✦ Forge this market"
           : "Deploy";
+    actionOnClick = () => handleDeploy();
+  }
 
-  const deployBusy = create.isPending || create.isConfirming;
-  const disableDeploy = !!disabledReason || deployBusy;
+  const disableAction = !!disabledReason || busy;
 
   function handleDeploy() {
     if (!generated) return;
@@ -212,7 +269,13 @@ export function StepReview({
       userDesc.length > 20
         ? userDesc
         : generated.resolution.resolutionCriteria;
-    create.deploy(question, onchainDescription, deadlineSec, vibeIndex);
+    create.deploy(
+      question,
+      onchainDescription,
+      deadlineSec,
+      vibeIndex,
+      liquidityRaw,
+    );
   }
 
   function handleForgeAnother() {
@@ -220,10 +283,16 @@ export function StepReview({
     onForgeAnother();
   }
 
-  const deployErrorMsg = create.error ? formatDeployError(create.error) : null;
-  const txExplorerUrl = create.hash
-    ? `https://sepolia.basescan.org/tx/${create.hash}`
+  const deployErrorMsg = create.error
+    ? formatDeployError(create.error)
+    : approveTx.error
+      ? formatDeployError(approveTx.error)
+      : null;
+  const activeTxHash = approveBusy ? approveTx.hash : create.hash;
+  const txExplorerUrl = activeTxHash
+    ? `https://sepolia.basescan.org/tx/${activeTxHash}`
     : null;
+  const txConfirming = approveTx.isConfirming || create.isConfirming;
 
   function useFallback() {
     setError({ kind: "none" });
@@ -608,7 +677,8 @@ export function StepReview({
                 type="button"
                 onClick={() => {
                   create.reset();
-                  handleDeploy();
+                  approveTx.reset();
+                  actionOnClick?.();
                 }}
                 className="mt-3 rounded-full px-4 py-2 text-sm font-semibold"
                 style={{
@@ -624,7 +694,7 @@ export function StepReview({
         </div>
       )}
 
-      {txExplorerUrl && create.isConfirming && (
+      {txExplorerUrl && txConfirming && (
         <div className="text-center">
           <a
             href={txExplorerUrl}
@@ -638,11 +708,70 @@ export function StepReview({
         </div>
       )}
 
+      <div className="p-5" style={postcardCardStyle}>
+        <label
+          className="text-[10px] uppercase tracking-[0.32em]"
+          style={{ fontFamily: MONO, color: BASE }}
+        >
+          ✦ initial liquidity (USDC)
+        </label>
+        <div className="mt-2 flex items-baseline gap-2">
+          <span
+            style={{ fontFamily: SERIF, fontSize: 26, color: NIGHT }}
+          >
+            $
+          </span>
+          <input
+            inputMode="decimal"
+            value={liquidityAmount}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === "" || /^\d*\.?\d{0,6}$/.test(v)) setLiquidityAmount(v);
+            }}
+            disabled={busy}
+            className="w-full bg-transparent tabular-nums outline-none disabled:opacity-60"
+            style={{
+              fontFamily: MONO,
+              color: NIGHT,
+              fontSize: 24,
+              borderBottom: `1.5px solid ${NIGHT}`,
+              padding: "2px 0",
+            }}
+          />
+          <span
+            className="text-xs"
+            style={{ fontFamily: MONO, color: NIGHT, opacity: 0.6 }}
+          >
+            USDC
+          </span>
+        </div>
+        <p
+          className="mt-3 text-xs leading-relaxed"
+          style={{ fontFamily: SANS, color: NIGHT, opacity: 0.7 }}
+        >
+          Seeds the market reserves. Cannot be added after creation. Default 10
+          USDC recommended.
+        </p>
+        <div
+          className="mt-2 flex items-center justify-between text-[11px]"
+          style={{ fontFamily: MONO }}
+        >
+          <span style={{ color: NIGHT, opacity: 0.6 }}>
+            {isConnected
+              ? `Balance: $${Number(formatUnits(balance, 6)).toFixed(2)} USDC`
+              : "Connect wallet to see balance"}
+          </span>
+          {liquidityError && (
+            <span style={{ color: "#E63B5C" }}>{liquidityError}</span>
+          )}
+        </div>
+      </div>
+
       <div className="flex items-center justify-between pt-2">
         <button
           type="button"
           onClick={onBack}
-          disabled={deployBusy}
+          disabled={busy}
           className="rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
           style={{
             background: "transparent",
@@ -657,25 +786,25 @@ export function StepReview({
           <SponsorshipBadge />
           <button
             type="button"
-            onClick={handleDeploy}
-            disabled={disableDeploy}
+            onClick={actionOnClick}
+            disabled={disableAction}
             title={disabledReason ?? undefined}
             className="flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold transition-transform"
           style={{
-            background: disableDeploy ? "#FFFFFF" : NIGHT,
-            color: disableDeploy ? "rgba(10,11,31,0.5)" : SUN,
-            border: disableDeploy
+            background: disableAction ? "#FFFFFF" : NIGHT,
+            color: disableAction ? "rgba(10,11,31,0.5)" : SUN,
+            border: disableAction
               ? `1.5px solid rgba(10,11,31,0.25)`
               : "none",
-            cursor: disableDeploy ? "not-allowed" : "pointer",
+            cursor: disableAction ? "not-allowed" : "pointer",
             fontFamily: SANS,
-            boxShadow: disableDeploy
+            boxShadow: disableAction
               ? undefined
               : "0 12px 28px -10px rgba(10,11,31,0.5)",
           }}
         >
-            {deployBusy && <Loader2 size={16} className="animate-spin" />}
-            {deployLabel}
+            {busy && <Loader2 size={16} className="animate-spin" />}
+            {actionLabel}
           </button>
         </div>
       </div>

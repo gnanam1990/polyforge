@@ -34,6 +34,7 @@ export function useCreateMarket(chainId: SupportedChainId | undefined) {
     description: string,
     deadline: bigint,
     vibeIndex: number,
+    initialLiquidity: bigint,
   ) {
     if (!chainId) return;
     const factory = ADDRESSES[chainId].factory as `0x${string}`;
@@ -41,7 +42,7 @@ export function useCreateMarket(chainId: SupportedChainId | undefined) {
       address: factory,
       abi: factoryAbi,
       functionName: "createMarket",
-      args: [question, description, deadline, vibeIndex, 0n],
+      args: [question, description, deadline, vibeIndex, initialLiquidity],
     });
   }
 
