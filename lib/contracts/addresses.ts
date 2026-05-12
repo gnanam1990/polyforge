@@ -1,10 +1,6 @@
 export const ADDRESSES = {
-  // Base mainnet (8453)
-  8453: {
-    factory: "0x0000000000000000000000000000000000000000", // not yet deployed
-    collateral: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    oracle: "0x0000000000000000000000000000000000000000",
-  },
+  // Base mainnet (8453) — reserved for future. Currently testnet-only.
+  // 8453: { factory: "0x...", collateral: "0x...", oracle: "0x..." },
   // Base Sepolia (84532)
   84532: {
     factory: "0xCa62F55c199347aFDB98A6f0199cC493b1496222",
