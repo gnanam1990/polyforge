@@ -20,7 +20,6 @@ const TEXT = "#E2E5EE";
 const SUB = "#8A91A0";
 const LINK = "#7AAEFF";
 const VISITED = "#C39BFF";
-const RED = "#E66066";
 const RULE = "rgba(255,255,255,0.08)";
 
 export default function V11Hyperwiki() {
@@ -324,8 +323,8 @@ export default function V11Hyperwiki() {
                 v={
                   <span>
                     {Object.entries(VIBE_ACCENTS)
-                      .filter(([k]) => MOCK_MARKETS.some((m) => m.vibe === k))
-                      .map(([k, v]) => v.label.toLowerCase())
+                      .filter(([vibeKey]) => MOCK_MARKETS.some((m) => m.vibe === vibeKey))
+                      .map(([, v]) => v.label.toLowerCase())
                       .join(" · ")}
                   </span>
                 }

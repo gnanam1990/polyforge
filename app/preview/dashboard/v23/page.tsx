@@ -13,7 +13,6 @@ import {
 
 const SERIF = `"Fraunces", Georgia, serif`;
 const MONO = `"JetBrains Mono", monospace`;
-const SANS = `"Satoshi", system-ui, sans-serif`;
 
 const PAPER = "#F2EDDF";
 const PAPER_HI = "#F8F4E6";

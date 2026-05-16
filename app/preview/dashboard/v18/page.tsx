@@ -5,7 +5,6 @@ import {
   MOCK_ACTIVITY,
   MOCK_CREATOR,
   MOCK_MARKETS,
-  MOCK_POSITIONS,
   VIBE_ACCENTS,
   fmtUsd,
   shortAddr,

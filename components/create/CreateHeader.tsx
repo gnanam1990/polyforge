@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { BASE, MONO, NIGHT, PINK, SANS, SERIF } from "@/lib/onchain-summer-theme";
+import { BASE, MONO, NIGHT, SANS, SERIF } from "@/lib/onchain-summer-theme";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 

@@ -46,12 +46,7 @@ export default function DevPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isConnected || !onSepolia) {
-      setCount(null);
-      setMarkets(null);
-      setError(null);
-      return;
-    }
+    if (!isConnected || !onSepolia) return;
     let cancelled = false;
     (async () => {
       try {
@@ -59,7 +54,10 @@ export default function DevPage() {
         if (cancelled) return;
         setCount(c);
         const list = await readAllMarkets(DEFAULT_CHAIN_ID);
-        if (!cancelled) setMarkets(list);
+        if (!cancelled) {
+          setMarkets(list);
+          setError(null);
+        }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
@@ -77,7 +75,7 @@ export default function DevPage() {
       <div className="mx-auto max-w-3xl space-y-8">
         <header>
           <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#5F93FF]">
-            /// DEV · WALLET + ON-CHAIN READ
+            {"/// DEV · WALLET + ON-CHAIN READ"}
           </div>
           <h1 className="font-display mt-3 text-4xl font-medium tracking-tight">
             Base Sepolia · Factory

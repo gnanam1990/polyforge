@@ -4,6 +4,7 @@ import { useReadContracts } from "wagmi";
 import { formatUnits } from "viem";
 import { marketAbi } from "./abis";
 import type { VibeKey } from "@/lib/vibes";
+import { useNowSeconds } from "@/lib/hooks/useNow";
 
 export type MarketStatus = "active" | "resolving" | "resolved" | "cancelled";
 export type MarketOutcome = "unresolved" | "yes" | "no" | "invalid";
@@ -69,8 +70,7 @@ export interface MarketDerived {
   timeUntilClaimable: number;
 }
 
-export function marketDerived(market: Market): MarketDerived {
-  const nowSec = Math.floor(Date.now() / 1000);
+export function marketDerived(market: Market, nowSec: number): MarketDerived {
   const disputeEnd =
     market.resolvedAt > 0 ? market.resolvedAt + DISPUTE_WINDOW_SECONDS : 0;
 
@@ -102,6 +102,7 @@ export function marketDerived(market: Market): MarketDerived {
 }
 
 export function useMarket(address: `0x${string}` | undefined) {
+  const nowSec = useNowSeconds();
   const enabled = !!address;
   const contract = {
     address: (address ?? "0x0000000000000000000000000000000000000000") as `0x${string}`,
@@ -131,8 +132,13 @@ export function useMarket(address: `0x${string}` | undefined) {
     query: { enabled, refetchInterval: 10_000 },
   });
 
-  if (!enabled || isLoading || !data) {
-    return { market: null, isLoading: enabled && isLoading, isError, refetch };
+  if (!enabled || isLoading || !data || nowSec === null) {
+    return {
+      market: null,
+      isLoading: enabled && (isLoading || nowSec === null),
+      isError,
+      refetch,
+    };
   }
 
   if (data.some((r) => r.status === "failure")) {
@@ -141,7 +147,6 @@ export function useMarket(address: `0x${string}` | undefined) {
 
   const resolvedAt = Number(data[5].result as bigint);
   const status = STATUS_MAP[Number(data[3].result)] ?? "active";
-  const nowSec = Math.floor(Date.now() / 1000);
   const disputeOver =
     resolvedAt === 0 || nowSec >= resolvedAt + DISPUTE_WINDOW_SECONDS;
   const canClaim = status === "resolved" && disputeOver;

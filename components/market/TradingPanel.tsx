@@ -9,7 +9,7 @@ import { useChainGuard } from "@/lib/hooks/useChainGuard";
 import { useUsdcAllowance } from "@/lib/contracts/useUsdcAllowance";
 import { useApproveUsdc } from "@/lib/contracts/useApproveUsdc";
 import { useBuy } from "@/lib/contracts/useBuy";
-import { quoteBuy, BPS_DENOM, ONE_E18 } from "@/lib/contracts/quote";
+import { quoteBuy, BPS_DENOM } from "@/lib/contracts/quote";
 import type { SupportedChainId } from "@/lib/contracts/addresses";
 import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 
@@ -44,6 +44,16 @@ function formatCents(scaled1e18: bigint): string {
 
 function formatPct(bps: bigint): string {
   return `${(Number(bps) / 100).toFixed(2)}%`;
+}
+
+function parseUsdcAmount(value: string): bigint {
+  const trimmed = value.trim();
+  if (!trimmed || !/^\d+(\.\d{0,6})?$/.test(trimmed)) return 0n;
+  try {
+    return parseUnits(trimmed, 6);
+  } catch {
+    return 0n;
+  }
 }
 
 function errorKind(err: unknown): "rejected" | "slippage" | "network" | "generic" {
@@ -90,16 +100,7 @@ export function TradingPanel({ market, refetchMarket, className }: Props) {
   const approveTx = useApproveUsdc(usdc, market.address);
   const buyTx = useBuy(market.address);
 
-  const amountRaw = useMemo<bigint>(() => {
-    if (!amount) return 0n;
-    const trimmed = amount.trim();
-    if (!/^\d+(\.\d{0,6})?$/.test(trimmed)) return 0n;
-    try {
-      return parseUnits(trimmed, 6);
-    } catch {
-      return 0n;
-    }
-  }, [amount]);
+  const amountRaw = parseUsdcAmount(amount);
 
   const quote = useMemo(() => {
     if (amountRaw === 0n || zeroLiquidity) return null;

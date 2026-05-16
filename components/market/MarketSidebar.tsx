@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { formatUnits } from "viem";
 import type { Market, MarketDerived } from "@/lib/contracts/useMarket";
 import { formatCountdown, formatUsdc } from "@/lib/market-format";
@@ -14,7 +14,6 @@ import {
   NIGHT,
   SANS,
   SERIF,
-  SUN,
 } from "@/lib/onchain-summer-theme";
 
 interface Props {
@@ -51,14 +50,6 @@ const POSTCARD: CSSProperties = {
 };
 
 export function MarketSidebar({ market, derived, refetchMarket }: Props) {
-  const [countdown, setCountdown] = useState(derived.timeUntilDeadlineSeconds);
-
-  useEffect(() => {
-    setCountdown(derived.timeUntilDeadlineSeconds);
-    const id = setInterval(() => setCountdown((v) => v - 1), 1000);
-    return () => clearInterval(id);
-  }, [derived.timeUntilDeadlineSeconds]);
-
   const yesPct = Math.round(market.yesPrice * 100);
   const noPct = 100 - yesPct;
   const liquidityUsdc = derived.isZeroLiquidity
@@ -126,7 +117,12 @@ export function MarketSidebar({ market, derived, refetchMarket }: Props) {
             value={
               derived.isExpired
                 ? market.status.toUpperCase()
-                : formatCountdown(Math.max(0, countdown))
+                : (
+                  <DeadlineCountdown
+                    key={derived.timeUntilDeadlineSeconds}
+                    initialSeconds={derived.timeUntilDeadlineSeconds}
+                  />
+                )
             }
             emphasize
           />
@@ -159,13 +155,24 @@ export function MarketSidebar({ market, derived, refetchMarket }: Props) {
   );
 }
 
+function DeadlineCountdown({ initialSeconds }: { initialSeconds: number }) {
+  const [countdown, setCountdown] = useState(initialSeconds);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setCountdown((v) => v - 1), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return formatCountdown(Math.max(0, countdown));
+}
+
 function Row({
   label,
   value,
   emphasize,
 }: {
   label: string;
-  value: string;
+  value: ReactNode;
   emphasize?: boolean;
 }) {
   return (

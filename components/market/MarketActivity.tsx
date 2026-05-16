@@ -12,7 +12,6 @@ import {
   postcardCardStyle,
   SANS,
   SERIF,
-  SUN,
 } from "@/lib/onchain-summer-theme";
 
 interface Props {

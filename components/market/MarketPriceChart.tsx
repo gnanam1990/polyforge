@@ -9,6 +9,13 @@ interface Props {
 
 const PERIODS = ["1H", "1D", "1W", "1M", "ALL"] as const;
 type Period = (typeof PERIODS)[number];
+const PERIOD_POINTS: Record<Period, number> = {
+  "1H": 24,
+  "1D": 48,
+  "1W": 56,
+  "1M": 60,
+  ALL: 72,
+};
 
 function mockSeries(anchor: number, points: number): number[] {
   const out: number[] = [];
@@ -25,7 +32,7 @@ function mockSeries(anchor: number, points: number): number[] {
 export function MarketPriceChart({ market }: Props) {
   const [period, setPeriod] = useState<Period>("1D");
   const anchor = Math.max(0, Math.min(1, market.yesPrice));
-  const series = useMemo(() => mockSeries(anchor, 48), [anchor, period]);
+  const series = useMemo(() => mockSeries(anchor, PERIOD_POINTS[period]), [anchor, period]);
 
   const width = 720;
   const height = 220;

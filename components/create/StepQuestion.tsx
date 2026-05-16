@@ -19,6 +19,7 @@ import {
   SERIF,
   SUN,
 } from "@/lib/onchain-summer-theme";
+import { useNow } from "@/lib/hooks/useNow";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -45,6 +46,7 @@ export function StepQuestion({
 }: Props) {
   const [touched, setTouched] = useState<Touched>({ q: false, d: false, dl: false });
   const qRef = useRef<HTMLTextAreaElement>(null);
+  const now = useNow(30_000);
 
   useEffect(() => {
     qRef.current?.focus();
@@ -60,7 +62,8 @@ export function StepQuestion({
     question.length <= CONSTRAINTS.MAX_Q &&
     description.length <= CONSTRAINTS.MAX_D &&
     deadlineMs !== null &&
-    deadlineMs > Date.now() + CONSTRAINTS.MIN_DEADLINE_OFFSET_MS;
+    now !== null &&
+    deadlineMs > now + CONSTRAINTS.MIN_DEADLINE_OFFSET_MS;
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();

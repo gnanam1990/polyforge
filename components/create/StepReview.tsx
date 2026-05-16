@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { AlertTriangle, Check, ChevronDown, Loader2 } from "lucide-react";
 import { formatUnits, parseUnits } from "viem";
@@ -18,6 +18,7 @@ import { VIBE_KEY_TO_INDEX } from "@/lib/contracts/factory";
 import { ADDRESSES, type SupportedChainId } from "@/lib/contracts/addresses";
 import { DeploySuccessModal } from "./DeploySuccessModal";
 import { SponsorshipBadge } from "@/components/SponsorshipBadge";
+import { useNow } from "@/lib/hooks/useNow";
 import {
   BASE,
   MONO,
@@ -103,6 +104,16 @@ function formatDeployError(err: unknown): string {
   return "Deploy failed — please try again.";
 }
 
+function parseUsdcAmount(value: string): bigint {
+  const t = value.trim();
+  if (!t || !/^\d+(\.\d{0,6})?$/.test(t)) return 0n;
+  try {
+    return parseUnits(t, 6);
+  } catch {
+    return 0n;
+  }
+}
+
 export function StepReview({
   question,
   description,
@@ -118,6 +129,7 @@ export function StepReview({
   const [showEdgeCases, setShowEdgeCases] = useState(false);
   const [liquidityAmount, setLiquidityAmount] = useState("10");
   const requestedRef = useRef(false);
+  const now = useNow(30_000);
 
   const isSupportedChain = chainId === base.id || chainId === baseSepolia.id;
   const supportedChainId = isSupportedChain
@@ -135,15 +147,7 @@ export function StepReview({
   } = useUsdcAllowance(factoryAddr, supportedChainId);
   const approveTx = useApproveUsdc(usdc, factoryAddr);
 
-  const liquidityRaw = useMemo<bigint>(() => {
-    const t = liquidityAmount.trim();
-    if (!t || !/^\d+(\.\d{0,6})?$/.test(t)) return 0n;
-    try {
-      return parseUnits(t, 6);
-    } catch {
-      return 0n;
-    }
-  }, [liquidityAmount]);
+  const liquidityRaw = parseUsdcAmount(liquidityAmount);
 
   const liquidityError: string | null = (() => {
     const t = liquidityAmount.trim();
@@ -220,7 +224,7 @@ export function StepReview({
     day: "numeric",
     year: "numeric",
   });
-  const isFutureDeadline = deadlineMs > Date.now();
+  const isFutureDeadline = now !== null && deadlineMs > now;
   const wrongChain = isConnected && !isSupportedChain;
 
   let disabledReason: string | null = null;

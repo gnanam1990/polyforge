@@ -20,7 +20,7 @@ export function VibeGallery() {
         <div className="grid gap-10 md:grid-cols-2 md:items-end">
           <div>
             <div className="font-mono text-xs uppercase tracking-[0.22em] text-[#5F93FF]">
-              /// SIX VIBES · ∞ REMIXES
+              {"/// SIX VIBES · ∞ REMIXES"}
             </div>
             <h2 className="font-display mt-4 text-5xl font-medium leading-[1.05] tracking-[-0.02em] text-white md:text-6xl">
               Aesthetics are{" "}

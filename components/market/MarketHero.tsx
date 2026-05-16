@@ -14,7 +14,6 @@ import {
   NIGHT,
   PINK,
   SANS,
-  SERIF,
   SUN,
 } from "@/lib/onchain-summer-theme";
 import { VIBE_ACCENTS } from "@/lib/dashboard-adapters";

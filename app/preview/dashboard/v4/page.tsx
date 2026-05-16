@@ -19,7 +19,6 @@ const AMBER = "#FFB000";
 const AMBER_DIM = "#7A5300";
 const RED = "#FF3344";
 const GREEN = "#22EE7A";
-const PAPER = "#1A1612";
 
 export default function V4OpenOutcry() {
   const c = MOCK_CREATOR;

@@ -160,13 +160,14 @@ export function useCreatorActivity({
       markets.length === 0 ||
       marketAddresses.length === 0
     ) {
-      setFallbackActivity([]);
       return;
     }
     let cancelled = false;
-    setFallbackLoading(true);
 
     async function scan() {
+      await Promise.resolve();
+      if (cancelled) return;
+      setFallbackLoading(true);
       try {
         const latest = await client.getBlockNumber();
         const [createdLogs, ...perMarketLogs] = await Promise.all([
@@ -371,6 +372,7 @@ export function useCreatorActivity({
     marketAddresses,
   ]);
 
-  const activity = apiHasData ? apiActivity!.slice(0, 10) : fallbackActivity;
+  const activity =
+    apiHasData || !shouldFallback ? (apiActivity ?? []).slice(0, 10) : fallbackActivity;
   return { activity, isLoading: apiLoading || fallbackLoading };
 }

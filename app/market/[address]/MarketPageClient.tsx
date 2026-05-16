@@ -22,6 +22,7 @@ import {
   SummerFooter,
   Sun,
 } from "@/lib/onchain-summer-theme";
+import { useNowSeconds } from "@/lib/hooks/useNow";
 
 interface Props {
   address: string;
@@ -45,12 +46,13 @@ export function MarketPageClient({ address }: Props) {
   const validAddress =
     address && isAddress(address) ? (address as `0x${string}`) : undefined;
   const { market, isLoading, isError, refetch } = useMarket(validAddress);
+  const nowSec = useNowSeconds();
 
   if (!validAddress) return <MarketNotFound address={address} />;
-  if (isLoading) return <MarketSkeleton />;
+  if (isLoading || nowSec === null) return <MarketSkeleton />;
   if (isError || !market) return <MarketNotFound address={address} />;
 
-  const derived = marketDerived(market);
+  const derived = marketDerived(market, nowSec);
   const vibe = VIBES[market.vibeKey];
 
   return (

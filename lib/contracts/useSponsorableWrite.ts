@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   useAccount,
   useChainId,
@@ -40,12 +40,11 @@ export function useSponsorability(): SponsorabilityState {
     query: { enabled: !!address },
   });
 
-  const [count, setCount] = useState<number>(() => readCount(address));
-
-  useEffect(() => {
-    setCount(readCount(address));
-    return subscribeSponsoredCount(address, () => setCount(readCount(address)));
-  }, [address]);
+  const count = useSyncExternalStore(
+    (notify) => subscribeSponsoredCount(address, notify),
+    () => readCount(address),
+    () => 0,
+  );
 
   const chainCaps = capabilities as
     | Record<number, { paymasterService?: { supported?: boolean } }>
@@ -76,7 +75,7 @@ export function useSponsorableWrite() {
   const [activeMode, setActiveMode] = useState<"sponsored" | "normal" | null>(
     null,
   );
-  const [counted, setCounted] = useState(false);
+  const countedCallsRef = useRef<string | undefined>(undefined);
 
   const callsId = sendCalls.data?.id;
   const callsStatus = useCallsStatus({
@@ -118,13 +117,14 @@ export function useSponsorableWrite() {
   const decodableReceipt = isSponsored ? sponsoredReceipt : receipt.data;
 
   useEffect(() => {
-    if (!isSponsored || !isSuccess || !address || counted) return;
+    if (!isSponsored || !isSuccess || !address || !callsId) return;
+    if (countedCallsRef.current === callsId) return;
     incrementSponsoredCount(address);
-    setCounted(true);
-  }, [isSponsored, isSuccess, address, counted]);
+    countedCallsRef.current = callsId;
+  }, [isSponsored, isSuccess, address, callsId]);
 
   function execute(call: SponsorableCall) {
-    setCounted(false);
+    countedCallsRef.current = undefined;
     sendCalls.reset();
     writeContract.reset();
 
@@ -152,7 +152,7 @@ export function useSponsorableWrite() {
 
   function reset() {
     setActiveMode(null);
-    setCounted(false);
+    countedCallsRef.current = undefined;
     sendCalls.reset();
     writeContract.reset();
   }

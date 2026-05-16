@@ -16,7 +16,6 @@ const HAND = `"Courier Prime", "Courier New", monospace`; // typewriter ~ engine
 const SANS = `"Satoshi", system-ui, sans-serif`;
 
 const PAPER = "#0A1024";
-const PAPER_HI = "#0F1A3A";
 const BLUEPRINT = "#7AAEFF";
 const BLUEPRINT_DIM = "#3D5C92";
 const INK = "#E8EEFF";

@@ -13,7 +13,6 @@ import {
 import {
   BASE,
   BigChip,
-  CREAM,
   INK,
   MONO,
   NIGHT,
@@ -25,7 +24,6 @@ import {
   SANS,
   SectionHeader,
   SERIF,
-  SKY,
   Stamp,
   SummerFooter,
   Sun,
@@ -440,4 +438,3 @@ function ConnectFallback() {
     </span>
   );
 }
-

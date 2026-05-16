@@ -1,7 +1,7 @@
 "use client";
 
 import { useChainGuard } from "@/lib/hooks/useChainGuard";
-import { BASE, MONO, NIGHT } from "@/lib/onchain-summer-theme";
+import { MONO, NIGHT } from "@/lib/onchain-summer-theme";
 
 export function ChainBanner() {
   const { isConnected, isCorrectChain, switchToSepolia, chainId } = useChainGuard();

@@ -6,7 +6,6 @@ import { useAllMarkets } from "@/lib/contracts/useAllMarkets";
 import {
   BASE,
   BigChip,
-  CREAM,
   MONO,
   NIGHT,
   PINK,

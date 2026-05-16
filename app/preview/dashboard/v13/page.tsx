@@ -8,11 +8,9 @@ import {
   MOCK_POSITIONS,
   VIBE_ACCENTS,
   fmtUsd,
-  shortAddr,
 } from "../mock";
 
 const SERIF = `"Fraunces", Georgia, serif`;
-const SANS = `"Satoshi", system-ui, sans-serif`;
 const MONO = `"JetBrains Mono", monospace`;
 
 const FELT = "#0F2218";

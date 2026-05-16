@@ -23,7 +23,6 @@ const HIRED = "#FF4D4D";
 const TEXT = "#FFFFFF";
 const SUB = "#9A9DC8";
 
-const PIXEL_BORDER = "1px solid #FFD400";
 const PIXEL_SHADOW =
   "4px 4px 0 0 rgba(0,0,0,0.6), inset 0 0 0 2px rgba(0,0,0,0.7)";
 

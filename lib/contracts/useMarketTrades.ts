@@ -89,14 +89,13 @@ export function useMarketTrades(
     !!marketAddress && !isLoading && !apiHasData && (error || data?.length === 0);
 
   useEffect(() => {
-    if (!shouldFallback || !marketAddress) {
-      setFallbackTrades([]);
-      return;
-    }
+    if (!shouldFallback || !marketAddress) return;
     let cancelled = false;
-    setFallbackLoading(true);
 
     async function fetchTrades() {
+      await Promise.resolve();
+      if (cancelled) return;
+      setFallbackLoading(true);
       try {
         const latestBlock = await client.getBlockNumber();
         const fromBlock =
@@ -158,7 +157,7 @@ export function useMarketTrades(
     };
   }, [shouldFallback, marketAddress, limit]);
 
-  const trades = apiHasData ? apiTrades : fallbackTrades;
+  const trades = apiHasData || !shouldFallback ? apiTrades : fallbackTrades;
   return {
     trades,
     isLoading: isLoading || fallbackLoading,

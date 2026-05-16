@@ -19,7 +19,6 @@ const MONO = `"JetBrains Mono", monospace`;
 const NIGHT = "#0A0E1A";
 const STEEL_HI = "#D6DCE6";
 const STEEL_MID = "#7C8499";
-const STEEL_LO = "#2A3142";
 const AQUA = "#5EC8FF";
 
 const CHROME_BEVEL =

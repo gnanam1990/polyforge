@@ -55,7 +55,7 @@ export function ResolutionPanel({
         className="text-[10px] uppercase tracking-[0.22em] opacity-60"
         style={{ fontFamily: "var(--font-mono)" }}
       >
-        /// Resolution
+        {"/// Resolution"}
       </div>
       <div className="mt-3">
         {derived.phase === "awaiting" && (
@@ -273,14 +273,6 @@ function DisputingState({
   market: Market;
   derived: MarketDerived;
 }) {
-  const [secs, setSecs] = useState(derived.timeUntilClaimable);
-
-  useEffect(() => {
-    setSecs(derived.timeUntilClaimable);
-    const id = setInterval(() => setSecs((v) => Math.max(0, v - 1)), 1000);
-    return () => clearInterval(id);
-  }, [derived.timeUntilClaimable]);
-
   return (
     <div>
       <SectionHeader>Dispute window</SectionHeader>
@@ -306,7 +298,10 @@ function DisputingState({
             fontSize: "1.5rem",
           }}
         >
-          {formatCountdown(secs)}
+          <ClaimCountdown
+            key={derived.timeUntilClaimable}
+            initialSeconds={derived.timeUntilClaimable}
+          />
         </div>
       </div>
       <p
@@ -318,6 +313,17 @@ function DisputingState({
       </p>
     </div>
   );
+}
+
+function ClaimCountdown({ initialSeconds }: { initialSeconds: number }) {
+  const [secs, setSecs] = useState(initialSeconds);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setSecs((v) => Math.max(0, v - 1)), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return formatCountdown(secs);
 }
 
 function ClaimableState({ market }: { market: Market }) {

@@ -104,7 +104,7 @@ export function ClaimPanel({ market, refetchMarket, className }: Props) {
         className="text-[10px] uppercase tracking-[0.22em] opacity-60"
         style={{ fontFamily: "var(--font-mono)" }}
       >
-        /// Claim
+        {"/// Claim"}
       </div>
 
       <div className="mt-3">
