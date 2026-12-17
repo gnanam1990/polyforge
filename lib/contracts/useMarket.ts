@@ -3,103 +3,24 @@
 import { useReadContracts } from "wagmi";
 import { formatUnits } from "viem";
 import { marketAbi } from "./abis";
-import type { VibeKey } from "@/lib/vibes";
 import { useNowSeconds } from "@/lib/hooks/useNow";
 
-export type MarketStatus = "active" | "resolving" | "resolved" | "cancelled";
-export type MarketOutcome = "unresolved" | "yes" | "no" | "invalid";
+import {
+  DISPUTE_WINDOW_SECONDS,
+  OUTCOME_MAP,
+  STATUS_MAP,
+  VIBE_MAP,
+  type Market,
+} from "./marketDerived";
 
-const STATUS_MAP: MarketStatus[] = [
-  "active",
-  "resolving",
-  "resolved",
-  "cancelled",
-];
-const OUTCOME_MAP: MarketOutcome[] = ["unresolved", "yes", "no", "invalid"];
-const VIBE_MAP: VibeKey[] = [
-  "cyberpunk",
-  "minimal",
-  "degen",
-  "zen",
-  "retro",
-  "brutalist",
-];
-
-const DISPUTE_WINDOW_SECONDS = 48 * 3600;
-
-export interface Market {
-  address: `0x${string}`;
-  question: string;
-  description: string;
-  deadline: number;
-  status: MarketStatus;
-  outcome: MarketOutcome;
-  resolvedAt: number;
-  reserveYes: bigint;
-  reserveNo: bigint;
-  totalVolume: number;
-  totalTrades: number;
-  vibeKey: VibeKey;
-  creator: `0x${string}`;
-  yesPrice: number;
-  yesTokenAddr: `0x${string}`;
-  noTokenAddr: `0x${string}`;
-  accruedCreatorFees: bigint;
-  accruedProtocolFees: bigint;
-  canClaim: boolean;
-}
-
-export type MarketPhase =
-  | "active"
-  | "awaiting"
-  | "proposing"
-  | "disputing"
-  | "claimable"
-  | "cancelled";
-
-export interface MarketDerived {
-  noPrice: number;
-  isExpired: boolean;
-  timeUntilDeadlineSeconds: number;
-  isZeroLiquidity: boolean;
-  disputeWindowEndsAt: number;
-  phase: MarketPhase;
-  canOpenResolution: boolean;
-  canResolve: boolean;
-  canClaim: boolean;
-  timeUntilClaimable: number;
-}
-
-export function marketDerived(market: Market, nowSec: number): MarketDerived {
-  const disputeEnd =
-    market.resolvedAt > 0 ? market.resolvedAt + DISPUTE_WINDOW_SECONDS : 0;
-
-  let phase: MarketPhase;
-  if (market.status === "cancelled") {
-    phase = "cancelled";
-  } else if (market.status === "active") {
-    phase = nowSec < market.deadline ? "active" : "awaiting";
-  } else if (market.status === "resolving") {
-    phase = "proposing";
-  } else if (market.status === "resolved") {
-    phase = nowSec < disputeEnd ? "disputing" : "claimable";
-  } else {
-    phase = "active";
-  }
-
-  return {
-    noPrice: Math.max(0, Math.min(1, 1 - market.yesPrice)),
-    isExpired: nowSec >= market.deadline,
-    timeUntilDeadlineSeconds: market.deadline - nowSec,
-    isZeroLiquidity: market.reserveYes === 0n && market.reserveNo === 0n,
-    disputeWindowEndsAt: disputeEnd,
-    phase,
-    canOpenResolution: phase === "awaiting",
-    canResolve: phase === "proposing",
-    canClaim: phase === "claimable",
-    timeUntilClaimable: Math.max(0, disputeEnd - nowSec),
-  };
-}
+export {
+  marketDerived,
+  type Market,
+  type MarketDerived,
+  type MarketOutcome,
+  type MarketPhase,
+  type MarketStatus,
+} from "./marketDerived";
 
 export function useMarket(address: `0x${string}` | undefined) {
   const nowSec = useNowSeconds();

@@ -13,6 +13,7 @@ import { MarketActivity } from "@/components/market/MarketActivity";
 import { MarketSidebar } from "@/components/market/MarketSidebar";
 import { MarketSkeleton } from "@/components/market/MarketSkeleton";
 import { MarketNotFound } from "@/components/market/MarketNotFound";
+import { AskPanel } from "@/components/ask/AskPanel";
 import {
   MONO,
   NIGHT,
@@ -66,6 +67,10 @@ export function MarketPageClient({ address }: Props) {
 
         <div className="relative z-10 mx-auto max-w-6xl pb-20">
           <MarketHero market={market} derived={derived} />
+
+          <div className="mx-auto mt-12 px-6">
+            <AskPanel marketAddress={market.address} />
+          </div>
 
           <div className="mx-auto mt-12 grid gap-8 px-6 lg:grid-cols-3">
             <div className="space-y-5 lg:col-span-2">
