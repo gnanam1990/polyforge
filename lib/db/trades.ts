@@ -29,6 +29,8 @@ export async function readTradesFromDb(address: string, limit: number): Promise<
     )
     .eq("market_address", address.toLowerCase())
     .order("block_number", { ascending: false })
+    // Same-block trades newest first too, so the cut at `limit` is deterministic.
+    .order("log_index", { ascending: false })
     .limit(limit);
   if (error) throw new Error(error.message);
   return (data ?? []).map((t) => ({

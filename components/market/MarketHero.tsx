@@ -37,6 +37,12 @@ const STATUS_COLOR: Record<Market["status"], string> = {
   cancelled: "#E63B5C",
 };
 
+/** An active market past its deadline is waiting for resolution, not live. */
+function statusBadge(market: Market, derived: MarketDerived): { label: string; color: string } {
+  if (market.status === "active" && derived.phase === "awaiting") return { label: "DEADLINE PASSED", color: SUN };
+  return { label: STATUS_LABEL[market.status], color: STATUS_COLOR[market.status] };
+}
+
 function vibeGradient(vibeKey: Market["vibeKey"]): string {
   switch (vibeKey) {
     case "cyberpunk":
@@ -57,6 +63,7 @@ function vibeGradient(vibeKey: Market["vibeKey"]): string {
 export function MarketHero({ market, derived }: Props) {
   const vibe = VIBES[market.vibeKey];
   const vibeAccent = VIBE_ACCENTS[market.vibeKey];
+  const badge = statusBadge(market, derived);
 
   return (
     <section className="relative px-6 pt-12">
@@ -106,11 +113,11 @@ export function MarketHero({ market, derived }: Props) {
                 <span
                   className="inline-block h-1.5 w-1.5 rounded-full"
                   style={{
-                    background: STATUS_COLOR[market.status],
-                    boxShadow: `0 0 8px ${STATUS_COLOR[market.status]}`,
+                    background: badge.color,
+                    boxShadow: `0 0 8px ${badge.color}`,
                   }}
                 />
-                {STATUS_LABEL[market.status]}
+                {badge.label}
               </span>
               {derived.isZeroLiquidity && (
                 <span

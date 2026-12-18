@@ -20,8 +20,24 @@ export interface LiveOptions {
 const DEFAULT_BASE_URL = "https://api.thesys.dev/v1";
 const DEFAULT_TIMEOUT_MS = 20_000;
 const MAX_STREAM_CHARS = MAX_PROGRAM_CHARS * 2;
+/** Raw bytes read from the provider, frames and JSON included. */
+const MAX_STREAM_BYTES = 4_000_000;
+/** One unfinished stream line; real delta events are a few hundred bytes. */
+const MAX_FRAME_CHARS = 64_000;
 
 export class ProviderError extends Error {}
+
+/** The key travels in a header, so it only goes to an HTTPS endpoint. */
+function completionsUrl(baseUrl: string): string {
+  let url: URL;
+  try {
+    url = new URL(`${baseUrl.replace(/\/$/, "")}/chat/completions`);
+  } catch {
+    throw new ProviderError("model base URL is not valid");
+  }
+  if (url.protocol !== "https:") throw new ProviderError("model base URL must use https");
+  return url.toString();
+}
 
 function deltaOf(line: string): string | null {
   if (!line.startsWith("data:")) return null;
@@ -40,9 +56,12 @@ function deltaOf(line: string): string | null {
 export function createThesysModel(options: LiveOptions): LiveModel {
   const doFetch = options.fetch ?? fetch;
   return async (system, user, signal) => {
+    const url = completionsUrl(options.baseUrl);
     const timeout = AbortSignal.timeout(options.timeoutMs);
-    const res = await doFetch(`${options.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+    const res = await doFetch(url, {
       method: "POST",
+      // Never follow a redirect with the key attached.
+      redirect: "error",
       headers: { "content-type": "application/json", authorization: `Bearer ${options.apiKey}` },
       body: JSON.stringify({
         model: options.model,
@@ -59,11 +78,18 @@ export function createThesysModel(options: LiveOptions): LiveModel {
     const decoder = new TextDecoder();
     let buffer = "";
     let text = "";
+    let received = 0;
     let finished = false;
     try {
       for (;;) {
         const { done, value } = await reader.read();
+        received += value?.byteLength ?? 0;
+        if (received > MAX_STREAM_BYTES) throw new ProviderError("provider stream too large");
         buffer += decoder.decode(value, { stream: !done });
+        // Bound the unfinished line before splitting, so a frame with no newline cannot grow forever.
+        if (buffer.length - (buffer.lastIndexOf("\n") + 1) > MAX_FRAME_CHARS) {
+          throw new ProviderError("provider stream frame too large");
+        }
         const lines = buffer.split("\n");
         buffer = done ? "" : (lines.pop() ?? "");
         for (const line of lines) {

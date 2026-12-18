@@ -1,4 +1,4 @@
-root = Screen("The ETH market in cyberpunk style", [head, gauge, note], "cyberpunk")
+root = Screen("Market overview", [head, gauge, note], "cyberpunk")
 head = MarketHeadline("m11", @OpenMarket("m11"))
 gauge = PriceGauge("m11")
-note = Note("This market has no liquidity yet, so nobody has traded it.", "info")
+note = Note("This market has no liquidity yet, so a stake cannot be priced.", "info")

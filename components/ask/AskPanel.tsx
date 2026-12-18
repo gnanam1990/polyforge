@@ -140,6 +140,9 @@ export function AskPanel({ marketAddress }: { marketAddress?: string }) {
       <p className="mt-1 text-sm" style={{ color: NIGHT, opacity: 0.7 }}>
         OpenUI picks the screen. PolyForge code supplies every number. Nothing here trades or signs.
       </p>
+      <p className="mt-1 text-xs" style={{ color: NIGHT, opacity: 0.6 }}>
+        When live mode is on, your question text is sent to the model provider (Thesys) to choose the layout. Leave out personal details.
+      </p>
       <form className="mt-4 flex flex-wrap gap-2" onSubmit={onSubmit}>
         <label htmlFor="ask-question" className="sr-only">
           Your question

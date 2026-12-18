@@ -26,7 +26,7 @@ async function quoteCase() {
   const facts = await factsFor("What would $50 on YES return?", BTC);
   const id = facts.focusId!;
   const program = [
-    `root = Screen("Your stake on YES", [note, card], "cyberpunk")`,
+    `root = Screen("What your stake would return", [note, card], "cyberpunk")`,
     `note = Note("Trading has closed for this market, so this is only a what-if.", "warn")`,
     `card = QuoteCard("quote", @OpenMarket("${id}"))`,
   ].join("\n");
@@ -111,7 +111,7 @@ describe("validateProgram", () => {
     reject((p) => p.replace("Trading has closed for this market, so this is only a what-if.", "You should buy YES now."), /advice/));
 
   it("rejects links and markup", () =>
-    reject((p) => p.replace("Your stake on YES", "See https://evil.example"), /URL or markup/));
+    reject((p) => p.replace("What your stake would return", "See https://evil.example"), /URL or markup/));
 
   it("rejects a quote card when no quote was computed", async () => {
     const facts = await factsFor("Show the recent trades", BTC);

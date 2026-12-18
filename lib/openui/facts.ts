@@ -159,10 +159,29 @@ export interface ParsedIntent {
   vibe?: VibeKey;
 }
 
+/*
+ * Each pattern captures a whole number token: it cannot start inside one
+ * (after a digit or a decimal point) or stop before its last digit, so
+ * "0.0000010 USDC" is never read as "10 USDC" and "$50.1234567" is never
+ * cut to "$50".
+ */
 const AMOUNT_PATTERNS = [
-  /\$\s*(\d+(?:\.\d{1,6})?)\s*(k)?\b/gi,
-  /\b(\d+(?:\.\d{1,6})?)\s*(k)?\s*(?:usdc|usd|dollars?|bucks)\b/gi,
+  /\$\s*(\d+(?:\.\d+)?)(?!\.?\d)\s*(k)?\b/gi,
+  /(?<![\d.])(\d+(?:\.\d+)?)(?!\.?\d)\s*(k)?\s*(?:usdc|usd|dollars?|bucks)\b/gi,
 ];
+/** USDC has six decimals. */
+const USDC_DECIMALS = 6;
+
+/** The amount as a decimal string, or undefined when it has more precision than USDC. */
+function normalizeAmount(digits: string, thousands: boolean): string | undefined {
+  const plain = digits.includes(".") ? digits.replace(/0+$/, "").replace(/\.$/, "") : digits;
+  const decimals = plain.split(".")[1]?.length ?? 0;
+  if (decimals > USDC_DECIMALS) return undefined;
+  if (!thousands) return plain;
+  // Rounded to USDC precision so float noise (1.1 * 1000) never reaches parseUnits.
+  const scale = 10 ** USDC_DECIMALS;
+  return String(Math.round(Number(plain) * 1000 * scale) / scale);
+}
 /** A dollar figure is a stake only when the question talks about staking or a side. */
 const STAKE_CONTEXT = /\b(?:yes|no|stake|put|bet|buy|spend|invest|wager|return)\b/;
 /** "above $5,000" names a price target, not a stake. */
@@ -175,8 +194,10 @@ function readAmount(question: string): string | undefined {
   for (const pattern of AMOUNT_PATTERNS) {
     for (const match of text.matchAll(pattern)) {
       if (TARGET_BEFORE.test(lower.slice(0, match.index))) continue;
-      const value = Number(match[1]) * (match[2] ? 1000 : 1);
-      if (value > 0 && value <= MAX_STAKE_USD) return match[2] ? String(value) : match[1];
+      const amount = normalizeAmount(match[1]!, Boolean(match[2]));
+      if (amount === undefined) continue;
+      const value = Number(amount);
+      if (value > 0 && value <= MAX_STAKE_USD) return amount;
     }
   }
   return undefined;
@@ -246,14 +267,29 @@ export interface FactsDeps {
   nowSec: number;
 }
 
-async function readMarkets(deps: FactsDeps): Promise<{ raws: RawMarket[]; used: MarketSource }> {
+async function readMarkets(
+  deps: FactsDeps,
+  pageAddress: string | undefined,
+): Promise<{ raws: RawMarket[]; used: MarketSource }> {
   try {
-    return { raws: await deps.source.listMarkets(), used: deps.source };
+    return { raws: await deps.source.listMarkets(pageAddress), used: deps.source };
   } catch (err) {
     if (!deps.fallback) throw err;
-    return { raws: await deps.fallback.listMarkets(), used: deps.fallback };
+    return { raws: await deps.fallback.listMarkets(pageAddress), used: deps.fallback };
   }
 }
+
+/**
+ * The first `cap` items, except that an item `keep` picks out past the cap
+ * takes the last slot. Discovery stays capped; a page's own market stays in.
+ */
+export function capKeeping<T>(items: readonly T[], keep: (item: T) => boolean, cap: number): T[] {
+  const index = items.findIndex(keep);
+  if (index < cap) return items.slice(0, cap);
+  return [...items.slice(0, cap - 1), items[index]!];
+}
+
+const sameAddress = (a: string, b: string | undefined) => b !== undefined && a.toLowerCase() === b.toLowerCase();
 
 async function readTrades(
   source: MarketSource,
@@ -269,13 +305,11 @@ async function readTrades(
 
 /** Runs the Query tools a question needs and returns one facts payload of references. */
 export async function buildFacts(req: AskRequest, deps: FactsDeps): Promise<AskFacts> {
-  const { raws, used } = await readMarkets(deps);
-  const markets = listMarkets(raws.slice(0, MAX_MARKETS), deps.nowSec);
+  const page = req.marketAddress && isAddress(req.marketAddress) ? req.marketAddress : undefined;
+  const { raws, used } = await readMarkets(deps, page);
+  const markets = listMarkets(capKeeping(raws, (raw) => sameAddress(raw.address, page), MAX_MARKETS), deps.nowSec);
   const parsed = parseIntent(req.question);
-  const pageMarket =
-    req.marketAddress && isAddress(req.marketAddress)
-      ? markets.find((m) => m.address.toLowerCase() === req.marketAddress!.toLowerCase())
-      : undefined;
+  const pageMarket = page ? markets.find((m) => sameAddress(m.address, page)) : undefined;
   // On a market page, never swap that market for a text match on another one.
   const focusId = req.marketAddress ? pageMarket?.id : matchMarket(req.question, markets);
   const focus = markets.find((m) => m.id === focusId);

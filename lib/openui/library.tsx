@@ -43,6 +43,19 @@ function chronological(trades: readonly TradeFact[]): TradeFact[] {
     .map(({ trade }) => trade);
 }
 
+/**
+ * Why a market's trade list is empty, or null when there are trades to show.
+ * An unread market, a failed read, trades outside the readable window and a
+ * market with no trades at all are different answers.
+ */
+function historyGap(facts: AskFacts | null, fact: MarketFact, trades: readonly TradeFact[]): string | null {
+  if (facts?.focusId !== fact.id) return "Trade history was not read for this question.";
+  if (facts.tradesStatus === "unavailable") return "Recent trades could not be read right now.";
+  if (trades.length > 0) return null;
+  if (fact.totalTrades > 0) return "This market has trades, but none fall inside the window this page can read.";
+  return "No trades have been recorded for this market yet.";
+}
+
 function useMarketFact(id: string): MarketFact | undefined {
   return useContext(AskFactsContext)?.markets.find((m) => m.id === id);
 }
@@ -236,6 +249,7 @@ const PriceChart = defineComponent({
     const fact = useMarketFact(props.marketId);
     if (!fact) return <Missing what="market" />;
     const trades = chronological((facts?.trades ?? []).filter((t) => t.marketId === fact.id));
+    const gap = historyGap(facts, fact, trades);
     const points = [...trades.map((t) => Number(BigInt(t.newYesPrice)) / 1e18), fact.yesPrice];
     const step = points.length > 1 ? CHART_W / (points.length - 1) : 0;
     const path = points
@@ -244,9 +258,9 @@ const PriceChart = defineComponent({
     return (
       <div style={card}>
         <Heading>YES price after each recorded trade</Heading>
-        {trades.length === 0 ? (
+        {gap !== null ? (
           <p className="text-sm" style={muted}>
-            No trades recorded yet. Current YES price: <span style={mono}>{cents(fact.yesPrice)}</span>
+            {gap} Current YES price: <span style={mono}>{cents(fact.yesPrice)}</span>
           </p>
         ) : (
           <svg
@@ -273,12 +287,13 @@ const TradeTable = defineComponent({
     const fact = useMarketFact(props.marketId);
     if (!fact) return <Missing what="market" />;
     const trades = (facts?.trades ?? []).filter((t) => t.marketId === fact.id);
+    const gap = historyGap(facts, fact, trades);
     return (
       <div style={card}>
         <Heading>Recent trades</Heading>
-        {trades.length === 0 ? (
+        {gap !== null ? (
           <p className="text-sm" style={muted}>
-            No trades found for this market in the readable window.
+            {gap}
           </p>
         ) : (
           <table className="w-full text-left text-sm" style={mono}>
