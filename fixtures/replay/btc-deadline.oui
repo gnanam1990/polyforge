@@ -1,0 +1,3 @@
+root = Screen("After the deadline", [explain, chart])
+explain = OutcomeExplainer("m7")
+chart = PriceChart("m7")

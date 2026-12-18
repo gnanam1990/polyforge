@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { formatUnits, parseUnits } from "viem";
+import { parseUnits } from "viem";
 import { useAccount, useChainId } from "wagmi";
 import { baseSepolia } from "wagmi/chains";
 import type { Market } from "@/lib/contracts/useMarket";
@@ -10,6 +10,12 @@ import { useUsdcAllowance } from "@/lib/contracts/useUsdcAllowance";
 import { useApproveUsdc } from "@/lib/contracts/useApproveUsdc";
 import { useBuy } from "@/lib/contracts/useBuy";
 import { quoteBuy, BPS_DENOM } from "@/lib/contracts/quote";
+import {
+  formatCents,
+  formatPct,
+  formatShares,
+  formatUsdAmount,
+} from "@/lib/quote-format";
 import type { SupportedChainId } from "@/lib/contracts/addresses";
 import { SponsorshipBadge } from "@/components/SponsorshipBadge";
 
@@ -21,30 +27,6 @@ interface Props {
 
 const QUICK_AMOUNTS = ["0.50", "1", "2", "5"];
 const HIGH_IMPACT_WARN_BPS = 500n;
-
-function formatShares(sharesOut: bigint): string {
-  const n = Number(formatUnits(sharesOut, 6));
-  if (n === 0) return "0";
-  if (n < 0.0001) return n.toExponential(2);
-  if (n < 1) return n.toFixed(4);
-  return n.toFixed(2);
-}
-
-function formatUsdAmount(raw: bigint): string {
-  const n = Number(formatUnits(raw, 6));
-  if (n === 0) return "$0.00";
-  if (n < 0.01) return "<$0.01";
-  return `$${n.toFixed(n < 1 ? 4 : 2)}`;
-}
-
-function formatCents(scaled1e18: bigint): string {
-  const cents = Number(scaled1e18) / 1e16;
-  return `${cents.toFixed(1)}¢`;
-}
-
-function formatPct(bps: bigint): string {
-  return `${(Number(bps) / 100).toFixed(2)}%`;
-}
 
 function parseUsdcAmount(value: string): bigint {
   const trimmed = value.trim();
