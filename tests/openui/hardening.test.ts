@@ -108,6 +108,7 @@ describe("rate limit key", () => {
   const saved = { ...process.env };
   beforeEach(() => {
     process.env.ASK_FACTS_SOURCE = "snapshot";
+    process.env.TRUST_PROXY = "1";
     delete process.env.THESYS_API_KEY;
     delete process.env.MODEL_NAME;
   });
@@ -115,7 +116,7 @@ describe("rate limit key", () => {
     process.env = { ...saved };
   });
 
-  it("ignores a spoofed first forwarded-for hop", async () => {
+  it("ignores a spoofed first forwarded-for hop behind a trusted proxy", async () => {
     const statuses: number[] = [];
     for (let i = 0; i < 6; i++) {
       const res = await POST(

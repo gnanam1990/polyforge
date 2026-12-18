@@ -37,12 +37,19 @@ function sse(event: string, data: unknown): string {
 /** All model calls from this server instance share one per-minute budget. */
 const modelBudget = createModelBudget();
 
+/** Callers whose address cannot be trusted share one bucket. */
+const UNTRUSTED_CLIENT = "untrusted";
+
 /*
- * The client address for the rate limit. x-real-ip is set by the hosting
- * proxy; otherwise use the last x-forwarded-for hop, the one the nearest
- * proxy appended. The first hop is whatever the caller sent, so it is ignored.
+ * The client address for the rate limit. Forwarding headers are trusted only
+ * behind a proxy that overwrites them: on Vercel (VERCEL=1), or when the
+ * operator sets TRUST_PROXY=1. Then x-real-ip is the proxy's view of the
+ * client; otherwise use the last x-forwarded-for hop, the one the nearest
+ * proxy appended. Without a trusted proxy every caller shares one bucket, so
+ * nobody can pick a fresh bucket by sending a header.
  */
 function clientIp(req: NextRequest): string {
+  if (process.env.VERCEL !== "1" && process.env.TRUST_PROXY !== "1") return UNTRUSTED_CLIENT;
   const realIp = req.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
   const hops = req.headers.get("x-forwarded-for")?.split(",").map((h) => h.trim()).filter(Boolean) ?? [];

@@ -47,7 +47,7 @@ export const noteProps = z.object({
   text: z
     .string()
     .describe(
-      "One plain sentence, at most 160 characters, no digits, prices, names or advice",
+      "One sentence copied exactly from the allowed note sentences in the rules",
     ),
   tone: z.enum(NOTE_TONES).optional().describe("info, warn or ok"),
 });
@@ -103,7 +103,7 @@ const MarketCardGridSpec = defineComponent({ name: "MarketCardGrid", description
 export const screenProps = z.object({
   title: z
     .string()
-    .describe("Short heading, at most 80 characters, no digits or prices"),
+    .describe("A heading copied exactly from the allowed titles in the rules"),
   blocks: z
     .array(
       z.union([

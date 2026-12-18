@@ -1,4 +1,4 @@
-root = Screen("A stake on YES in the BTC market", [card, gauge, note], "cyberpunk")
+root = Screen("What your stake would return", [card, gauge, note], "cyberpunk")
 card = QuoteCard("quote", @OpenMarket("m7"))
 gauge = PriceGauge("m7")
-note = Note("The deadline has passed, so this stake is only a what-if.", "warn")
+note = Note("Trading has closed for this market, so this is only a what-if.", "warn")

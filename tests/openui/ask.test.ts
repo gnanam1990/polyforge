@@ -24,7 +24,7 @@ describe("runAsk", () => {
   it("uses the model's screen when it passes validation", async () => {
     const live = vi.fn(async () =>
       [
-        `root = Screen("Your stake on YES", [card, gauge])`,
+        `root = Screen("What your stake would return", [card, gauge])`,
         `card = QuoteCard("quote", @OpenMarket("m7"))`,
         `gauge = PriceGauge("m7")`,
       ].join("\n"),
@@ -39,10 +39,10 @@ describe("runAsk", () => {
   });
 
   it("strips a code fence the model wraps around its screen", async () => {
-    const live = async () => "```openui\nroot = Screen(\"Price\", [g])\ng = PriceGauge(\"m7\")\n```";
+    const live = async () => "```openui\nroot = Screen(\"Market overview\", [g])\ng = PriceGauge(\"m7\")\n```";
     const result = await runAsk(QUESTION, { ...deps, live });
     expect(result.mode).toBe("live");
-    expect(result.program).toBe('root = Screen("Price", [g])\ng = PriceGauge("m7")');
+    expect(result.program).toBe('root = Screen("Market overview", [g])\ng = PriceGauge("m7")');
   });
 
   it("falls back when the model output is invalid", async () => {
@@ -94,6 +94,7 @@ describe("POST /api/ask", () => {
   const saved = { ...process.env };
   beforeEach(() => {
     process.env.ASK_FACTS_SOURCE = "snapshot";
+    process.env.TRUST_PROXY = "1";
     delete process.env.THESYS_API_KEY;
     delete process.env.MODEL_NAME;
   });

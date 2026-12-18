@@ -4,14 +4,22 @@ Draft only. Nothing here has been posted.
 
 - **Name:** PolyForge Ask
 - **One-liner:** Ask a prediction market a question and get a screen, not a chat reply: OpenUI picks the components, PolyForge's own pricing code fills in every number.
-- **Track:** Application
+- **Track:** Slow Burn (Application)
 - **Repo:** https://github.com/gnanam1990/polyforge
-- **Video:** [link to add after recording]
+- **Video (YouTube or Loom):** [YouTube or Loom link — add after recording]
 - **Teammates:** [names and handles to add, or "solo"]
+
+## X post (draft, tags @openuidev)
+
+> PolyForge Ask: ask a prediction market a question and get a screen, not a chat reply.
+> @openuidev picks the components. PolyForge's own pricing code fills in every number. Read-only, on Base Sepolia.
+> Burn The Chat · Slow Burn track
+> Repo: https://github.com/gnanam1990/polyforge
+> Video: [YouTube or Loom link]
 
 ## What OpenUI does
 
-The model chooses which OpenUI components answer the question (quote card, settlement explainer, price chart, trade table, market grid, market headline), their order, a title and a vibe key. It never writes a figure. Prices come from the market contracts and `marketDerived()`, stakes from `quoteBuy()` (the trading panel's math), colours from `VIBES`. Every program is checked with `createParser` against the facts before the browser sees it. The only action a generated screen has is "open the market page". It cannot buy, sell, create, sign or claim.
+The model chooses which OpenUI components answer the question (quote card, settlement explainer, price chart, trade table, market grid, market headline), their order, and a vibe key. It picks the title and any note from a fixed list of code-owned sentences. It never writes a figure. Prices come from the market contracts and `marketDerived()`, stakes from `quoteBuy()` (the trading panel's math), colours from `VIBES`. Every program is checked with `createParser` against the facts before the browser sees it. The only action a generated screen has is "open the market page". It cannot buy, sell, create, sign or claim.
 
 ## Video script (about 1 minute)
 
@@ -31,6 +39,6 @@ The model chooses which OpenUI components answer the question (quote card, settl
 
 - [ ] Record with the Base Sepolia testnet markets only. No wallet connected on screen.
 - [ ] Decide whether to record in replay mode or with a Thesys key (live mode has only been tested with a mocked provider).
-- [ ] Add the video link and teammates above.
+- [ ] Add the YouTube or Loom link (in the details and the X post) and teammates above.
 - [ ] Note in the post that the repo has no LICENSE file yet, or add one first.
 - [ ] Owner OK for the post.

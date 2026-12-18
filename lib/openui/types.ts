@@ -49,7 +49,11 @@ export type FactsSourceKind = "chain" | "snapshot";
 export interface MarketSource {
   readonly kind: FactsSourceKind;
   readonly snapshotAt?: string;
-  listMarkets(): Promise<RawMarket[]>;
+  /**
+   * Newest markets first. When `pageAddress` is a market of this source,
+   * it is included even if it is older than the discovery cap.
+   */
+  listMarkets(pageAddress?: string): Promise<RawMarket[]>;
   getTrades(address: string): Promise<RawTrade[]>;
 }
 

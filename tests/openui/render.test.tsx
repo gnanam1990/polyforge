@@ -78,6 +78,8 @@ describe("AskPanel replay flow", () => {
     );
     const { AskPanel } = await import("@/components/ask/AskPanel");
     render(<AskPanel marketAddress={BTC} />);
+    // Before anything is sent, the panel says live mode shares the question with the model provider.
+    expect(screen.getByText(/question text is sent to the model provider/i)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "What would $1 on YES return?" }));
     await waitFor(() => expect(screen.getByText(/replay/i)).toBeTruthy());
     expect(screen.getByText(/snapshot/i)).toBeTruthy();

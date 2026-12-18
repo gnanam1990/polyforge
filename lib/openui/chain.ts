@@ -1,10 +1,10 @@
 import { createPublicClient, http, parseAbiItem } from "viem";
 import { baseSepolia } from "viem/chains";
-import { marketAbi } from "@/lib/contracts/abis";
-import { DEFAULT_CHAIN_ID } from "@/lib/contracts/addresses";
-import { readMarketAt, readMarketCount } from "@/lib/contracts/factory";
+import { factoryAbi, marketAbi } from "@/lib/contracts/abis";
+import { ADDRESSES, DEFAULT_CHAIN_ID } from "@/lib/contracts/addresses";
+import { readMarketCount } from "@/lib/contracts/factory";
 import { readTradesFromDb, supabaseConfigured } from "@/lib/db/trades";
-import { MAX_MARKETS } from "./facts";
+import { capKeeping, MAX_MARKETS } from "./facts";
 import type { MarketSource, RawMarket, RawTrade } from "./types";
 
 /*
@@ -26,6 +26,8 @@ const TRADE_EVENT = parseAbiItem(
 const LOG_WINDOW_BLOCKS = 9_990n;
 const CACHE_MS = 15_000;
 const TRADE_LIMIT = 20;
+/** How far back the factory list is read to find a page's market. */
+const MAX_SCAN = 500;
 
 const FIELDS = [
   "question",
@@ -68,15 +70,40 @@ async function readMarket(address: `0x${string}`): Promise<RawMarket> {
   };
 }
 
-let cache: { at: number; markets: RawMarket[] } | null = null;
+/**
+ * The newest `cap` factory markets, plus the page's market when the factory
+ * lists it further back. An address the factory does not list is ignored.
+ */
+export function selectAddresses(all: readonly string[], pageAddress: string | undefined, cap: number): string[] {
+  const page = pageAddress?.toLowerCase();
+  return capKeeping(all, (address) => address.toLowerCase() === page, cap);
+}
 
-async function listFromFactory(): Promise<RawMarket[]> {
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.markets;
+let addressCache: { at: number; addresses: `0x${string}`[] } | null = null;
+let marketCache: { at: number; key: string; markets: RawMarket[] } | null = null;
+
+const fresh = (at: number) => Date.now() - at < CACHE_MS;
+
+/** Every factory market address, newest first, read in one multicall. */
+async function factoryAddresses(): Promise<`0x${string}`[]> {
+  if (addressCache && fresh(addressCache.at)) return addressCache.addresses;
   const count = Number(await readMarketCount(DEFAULT_CHAIN_ID));
-  const indices = Array.from({ length: Math.min(count, MAX_MARKETS) }, (_, i) => BigInt(count - 1 - i));
-  const addresses = await Promise.all(indices.map((i) => readMarketAt(DEFAULT_CHAIN_ID, i)));
-  const markets = await Promise.all(addresses.map(readMarket));
-  cache = { at: Date.now(), markets };
+  const factory = ADDRESSES[DEFAULT_CHAIN_ID].factory as `0x${string}`;
+  const indices = Array.from({ length: Math.min(count, MAX_SCAN) }, (_, i) => BigInt(count - 1 - i));
+  const addresses = (await client.multicall({
+    contracts: indices.map((index) => ({ address: factory, abi: factoryAbi, functionName: "allMarkets", args: [index] })),
+    allowFailure: false,
+  })) as `0x${string}`[];
+  addressCache = { at: Date.now(), addresses };
+  return addresses;
+}
+
+async function listFromFactory(pageAddress?: string): Promise<RawMarket[]> {
+  const selected = selectAddresses(await factoryAddresses(), pageAddress, MAX_MARKETS) as `0x${string}`[];
+  const key = selected.join(",");
+  if (marketCache && marketCache.key === key && fresh(marketCache.at)) return marketCache.markets;
+  const markets = await Promise.all(selected.map(readMarket));
+  marketCache = { at: Date.now(), key, markets };
   return markets;
 }
 
